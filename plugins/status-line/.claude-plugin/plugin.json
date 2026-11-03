@@ -1,7 +1,7 @@
 {
   "name": "status-line",
   "version": "0.2.0",
-  "description": "Statuszeile mit Repos (Branch, geänderte Dateien), 5h-Limit, Session-Kosten (EUR), Tokens und Monatsvergleich zum Abo-Preis.",
+  "description": "Statuszeile mit 5h-Limit, Session-Kosten (EUR), Tokens und Monatsvergleich zum Abo-Preis.",
   "userConfig": {
     "usdToEur": {
       "type": "number",
