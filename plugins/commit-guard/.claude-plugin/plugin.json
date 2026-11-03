@@ -1,0 +1,5 @@
+{
+  "name": "commit-guard",
+  "version": "0.1.0",
+  "description": "Blockiert Attribution in Commit-Messages und destruktive Git-Befehle."
+}

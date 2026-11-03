@@ -1,0 +1,5 @@
+{
+  "name": "status-line",
+  "version": "0.1.0",
+  "description": "Statuszeile mit Repo, Branch, Anzahl geänderter Dateien und verbrauchtem 5h-Limit."
+}

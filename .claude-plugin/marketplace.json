@@ -1,0 +1,8 @@
+{
+  "name": "claude-mods",
+  "owner": { "name": "Neyu703" },
+  "plugins": [
+    { "name": "commit-guard", "source": "./plugins/commit-guard" },
+    { "name": "status-line", "source": "./plugins/status-line" }
+  ]
+}
