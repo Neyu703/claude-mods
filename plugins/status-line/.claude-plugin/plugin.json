@@ -1,5 +1,19 @@
 {
   "name": "status-line",
-  "version": "0.1.0",
-  "description": "Statuszeile mit Repo, Branch, Anzahl geänderter Dateien und verbrauchtem 5h-Limit."
+  "version": "0.2.0",
+  "description": "Statuszeile mit Repos (Branch, geänderte Dateien), 5h-Limit, Session-Kosten (EUR), Tokens und Monatsvergleich zum Abo-Preis.",
+  "userConfig": {
+    "usdToEur": {
+      "type": "number",
+      "title": "Wechselkurs USD → EUR",
+      "description": "Kurs, mit dem die Kosten (USD) in Euro umgerechnet werden.",
+      "default": 0.86
+    },
+    "monthlyPriceEur": {
+      "type": "number",
+      "title": "Abo-Preis pro Monat (EUR)",
+      "description": "Dein Abo-Preis in Euro. 0 blendet den Vergleich aus.",
+      "default": 21.42
+    }
+  }
 }
