@@ -1,6 +1,6 @@
 {
   "name": "status-line",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Statuszeile mit 5h-Limit, Session-Kosten (EUR), Tokens und Monatsvergleich zum Abo-Preis.",
   "userConfig": {
     "usdToEur": {
