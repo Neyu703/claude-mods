@@ -28,16 +28,20 @@ function readFiveHour(rateLimits: readonly SessionRateLimit[]): void {
 // The limit only moves with this session's own responses; other chats' usage shows up with the next one.
 function formatLimit(): string {
   if (fiveHourReading === undefined) {
-    return '5h –'
+    return '–'
   }
 
   if (fiveHourReading.resetsAt !== undefined && Date.parse(fiveHourReading.resetsAt) < Date.now()) {
-    return '5h zurückgesetzt'
+    return 'zurückgesetzt'
   }
 
-  const ageMinutes: number = Math.floor((Date.now() - fiveHourReading.readAt) / 60_000)
+  if (fiveHourReading.resetsAt === undefined) {
+    return `${fiveHourReading.percent}%`
+  }
 
-  return `5h ${fiveHourReading.percent}%${ageMinutes < 2 ? '' : ` (${ageMinutes} Min alt)`}`
+  const minutesLeft: number = Math.ceil((Date.parse(fiveHourReading.resetsAt) - Date.now()) / 60_000)
+
+  return `${fiveHourReading.percent}% ~${Math.floor(minutesLeft / 60)}:${String(minutesLeft % 60).padStart(2, '0')}`
 }
 
 // 1234 -> "1,2k", 1500000 -> "1,5M"
@@ -78,13 +82,13 @@ async function bookCost($: EngineInterface, currentCostUsd: number | undefined):
   lastSeenCostUsd = currentCostUsd
 }
 
-// "Monat 4,6× Abo" when the price is known (API value / subscription price), else the plain amount.
+// "4,6×" when the price is known (API value / subscription price), else the plain amount.
 function formatMonth(): string {
   if (monthlyPriceEur <= 0) {
     return `Monat ${formatEur(monthCostUsd)}`
   }
 
-  return `Monat ${((monthCostUsd * usdToEur) / monthlyPriceEur).toFixed(1).replace('.', ',')}× Abo`
+  return `${((monthCostUsd * usdToEur) / monthlyPriceEur).toFixed(1).replace('.', ',')}×`
 }
 
 function formatCost(): string {
