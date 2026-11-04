@@ -3,6 +3,7 @@ import type { EngineInterface, ModelUsage, Register, SessionRateLimit } from 'cl
 type LimitReading = { percent: number; resetsAt?: string; readAt: number }
 
 const REFRESH_INTERVAL_MS = 60_000
+const WINDOW_MINUTES = 300
 
 let fiveHourReading: LimitReading | undefined
 
@@ -38,7 +39,10 @@ function formatLimit(): string {
 
   const minutesLeft: number = Math.ceil((Date.parse(fiveHourReading.resetsAt) - Date.now()) / 60_000)
 
-  return `${fiveHourReading.percent}% ~${Math.floor(minutesLeft / 60)}:${String(minutesLeft % 60).padStart(2, '0')}`
+  // Share of the 5h window already elapsed: the pace at which the budget would be used up evenly.
+  const elapsedPercent: number = Math.min(100, Math.max(0, Math.round(((WINDOW_MINUTES - minutesLeft) / WINDOW_MINUTES) * 100)))
+
+  return `${fiveHourReading.percent}/${elapsedPercent} ${fiveHourReading.percent}% ~${Math.floor(minutesLeft / 60)}:${String(minutesLeft % 60).padStart(2, '0')}`
 }
 
 // 1234 -> "1,2k", 1500000 -> "1,5M"
