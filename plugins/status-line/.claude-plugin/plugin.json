@@ -1,19 +1,13 @@
 {
   "name": "status-line",
-  "version": "0.3.0",
-  "description": "Statuszeile mit 5h-Limit, Session-Kosten (EUR), Tokens und Monatsvergleich zum Abo-Preis.",
+  "version": "0.4.0",
+  "description": "Statuszeile mit 5h-Limit, Session-Kosten (EUR), Tokens und Live-Kontextfüllstand.",
   "userConfig": {
     "usdToEur": {
       "type": "number",
       "title": "Wechselkurs USD → EUR",
       "description": "Kurs, mit dem die Kosten (USD) in Euro umgerechnet werden.",
       "default": 0.86
-    },
-    "monthlyPriceEur": {
-      "type": "number",
-      "title": "Abo-Preis pro Monat (EUR)",
-      "description": "Dein Abo-Preis in Euro. 0 blendet den Vergleich aus.",
-      "default": 21.42
     }
   }
 }

@@ -1,4 +1,4 @@
-import type { EngineInterface, ModelUsage, Register, SessionRateLimit } from 'claude-code'
+import type { EngineInterface, ModelUsage, Register, SessionContextUsage, SessionRateLimit } from 'claude-code'
 
 type LimitReading = { percent: number; resetsAt?: string; readAt: number }
 
@@ -10,10 +10,9 @@ let fiveHourReading: LimitReading | undefined
 // Summed from turn.complete, so it counts from the moment this mod loaded (subagent turns included).
 let sessionTokens = 0
 let sessionCostUsd: number | undefined
-let lastSeenCostUsd: number | undefined
-let monthCostUsd = 0
 let usdToEur = 0.86
-let monthlyPriceEur = 0
+let contextUsage: SessionContextUsage | undefined
+let compactThreshold: number | undefined
 
 function readFiveHour(rateLimits: readonly SessionRateLimit[]): void {
   const window = rateLimits.find(limit => limit.kind === 'five_hour')
@@ -62,40 +61,27 @@ function formatEur(usd: number): string {
   return `${(usd * usdToEur).toFixed(2).replace('.', ',')} €`
 }
 
-function monthKey(): string {
-  return `month:${new Date().toISOString().slice(0, 7)}`
+// Live fill of the context window against the point where auto-compact runs (window if it is off): "Ctx 31k/60k 52%".
+function formatContext(): string {
+  const limit: number = compactThreshold ?? contextUsage?.window ?? 0
+
+  if (contextUsage?.tokens === undefined || limit <= 0) {
+    return `Ctx –/${formatTokens(limit)}`
+  }
+
+  return `Ctx ${formatTokens(contextUsage.tokens)}/${formatTokens(limit)} ${Math.round((contextUsage.tokens / limit) * 100)}%`
 }
 
-// Adds this session's new cost to the month's total, which is shared by all sessions through the store.
-async function bookCost($: EngineInterface, currentCostUsd: number | undefined): Promise<void> {
-  if (currentCostUsd === undefined) {
-    return
-  }
-
-  sessionCostUsd = currentCostUsd
-
-  if (lastSeenCostUsd !== undefined && currentCostUsd > lastSeenCostUsd) {
-    const stored = Number((await $.store.get(monthKey())) ?? 0)
-    monthCostUsd = stored + (currentCostUsd - lastSeenCostUsd)
-    await $.store.set(monthKey(), monthCostUsd)
-  }
-
-  lastSeenCostUsd = currentCostUsd
-}
-
-// "4,6×" when the price is known (API value / subscription price), else the plain amount.
-function formatMonth(): string {
-  if (monthlyPriceEur <= 0) {
-    return `Monat ${formatEur(monthCostUsd)}`
-  }
-
-  return `${((monthCostUsd * usdToEur) / monthlyPriceEur).toFixed(1).replace('.', ',')}×`
+// The engine's own threshold (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE, settings, model window), so nothing is recomputed here.
+async function readCompactThreshold($: EngineInterface): Promise<void> {
+  const usage = await $.session.usage({ breakdown: 'summary' })
+  compactThreshold = usage.context.breakdown?.autoCompactThreshold
 }
 
 function formatCost(): string {
   const costText: string = sessionCostUsd === undefined ? '– €' : formatEur(sessionCostUsd)
 
-  return `${costText} · ${formatTokens(sessionTokens)} Tok · ${formatMonth()}`
+  return `${costText} · ${formatTokens(sessionTokens)} Tok · ${formatContext()}`
 }
 
 function addUsage(usage: ModelUsage): void {
@@ -108,23 +94,23 @@ function refreshStatus($: EngineInterface): void {
 
 export const register: Register = (on, options) => {
   usdToEur = Number(options.usdToEur) || usdToEur
-  monthlyPriceEur = Number(options.monthlyPriceEur) || 0
 
   on('session.start', async ($, e, next) => {
     const usage = await $.session.usage()
     readFiveHour(usage.rateLimits)
-    monthCostUsd = Number((await $.store.get(monthKey())) ?? 0)
-    lastSeenCostUsd = usage.cost?.usd
-    sessionCostUsd = lastSeenCostUsd
+    contextUsage = usage.context
+    sessionCostUsd = usage.cost?.usd
+    await readCompactThreshold($)
     refreshStatus($)
     $.clock.every(REFRESH_INTERVAL_MS, () => refreshStatus($))
 
     return next(e)
   })
 
-  on('session.measure', async ($, e, next) => {
+  on('session.measure', ($, e, next) => {
     readFiveHour(e.rateLimits)
-    await bookCost($, e.cost?.usd)
+    contextUsage = e.context
+    sessionCostUsd = e.cost?.usd ?? sessionCostUsd
     refreshStatus($)
 
     return next(e)
@@ -133,8 +119,10 @@ export const register: Register = (on, options) => {
   on('turn.complete', async ($, e, next) => {
     if (e.usage !== undefined) {
       addUsage(e.usage)
-      refreshStatus($)
     }
+
+    await readCompactThreshold($)
+    refreshStatus($)
 
     return next(e)
   })

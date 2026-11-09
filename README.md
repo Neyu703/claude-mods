@@ -3,7 +3,7 @@
 Eigene Mods für Claude Code.
 
 - **commit-guard:** blockiert Attribution in Commit-Messages und destruktive Git-Befehle.
-- **status-line:** eine Statuszeile mit den bearbeiteten Repos (Branch, Anzahl geänderter Dateien), dem verbrauchten 5h-Limit, den Session-Kosten (EUR), den Tokens und dem API-Gegenwert des Monats im Vergleich zum Abo-Preis (Einstellungen `usdToEur`, `monthlyPriceEur`).
+- **status-line:** eine Statuszeile mit den bearbeiteten Repos (Branch, Anzahl geänderter Dateien), dem verbrauchten 5h-Limit, den Session-Kosten (EUR), den Tokens und dem Live-Füllstand des Kontexts (Einstellung `usdToEur`).
 
 ## Installation
 
