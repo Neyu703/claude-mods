@@ -41,7 +41,15 @@ function formatLimit(): string {
   // Share of the 5h window already elapsed: the pace at which the budget would be used up evenly.
   const elapsedPercent: number = Math.min(100, Math.max(0, Math.round(((WINDOW_MINUTES - minutesLeft) / WINDOW_MINUTES) * 100)))
 
-  return `${fiveHourReading.percent}/${elapsedPercent} ${fiveHourReading.percent}% ~${Math.floor(minutesLeft / 60)}:${String(minutesLeft % 60).padStart(2, '0')}`
+  // Burning faster than time flows: pausing this long lets the elapsed time catch up with the used budget.
+  const chillMinutes: number = Math.ceil((fiveHourReading.percent / 100) * WINDOW_MINUTES - (WINDOW_MINUTES - minutesLeft))
+  const chillText: string = chillMinutes > 0 ? ` chill ${formatDuration(chillMinutes)}` : ''
+
+  return `${fiveHourReading.percent}/${elapsedPercent} ~${formatDuration(minutesLeft)}${chillText}`
+}
+
+function formatDuration(minutes: number): string {
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
 }
 
 // 1234 -> "1,2k", 1500000 -> "1,5M"
