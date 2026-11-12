@@ -22,7 +22,26 @@ function readFiveHour(rateLimits: readonly SessionRateLimit[]): void {
   }
 }
 
-// The limit only moves with this session's own responses; other chats' usage shows up with the next one.
+// Undocumented endpoint behind /usage: reports the account-wide 5h figure, so other chats count too.
+// Any failure (offline, expired token, changed shape) is ignored and the session's own figures stay.
+async function pollLiveFiveHour($: EngineInterface): Promise<void> {
+  try {
+    const configDirectory: string = (await $.env.get('CLAUDE_CONFIG_DIR')) ?? `${await $.env.get('USERPROFILE')}/.claude`
+    const credentials = JSON.parse(await $.fs.read(`${configDirectory}/.credentials.json`))
+    const response = await $.http.fetch('https://api.anthropic.com/api/oauth/usage', {
+      headers: { Authorization: `Bearer ${credentials.claudeAiOauth.accessToken}`, 'anthropic-beta': 'oauth-2025-04-20' },
+    })
+    const fiveHour = JSON.parse(response.text).five_hour
+
+    if (response.ok && typeof fiveHour?.utilization === 'number') {
+      fiveHourReading = { percent: Math.round(fiveHour.utilization), resetsAt: fiveHour.resets_at ?? undefined, readAt: Date.now() }
+    }
+  } catch {
+    // keep the last reading
+  }
+}
+
+// The limit moves live through pollLiveFiveHour and with this session's own responses.
 function formatLimit(): string {
   if (fiveHourReading === undefined) {
     return '–'
@@ -109,8 +128,12 @@ export const register: Register = (on, options) => {
     contextUsage = usage.context
     sessionCostUsd = usage.cost?.usd
     await readCompactThreshold($)
+    await pollLiveFiveHour($)
     refreshStatus($)
-    $.clock.every(REFRESH_INTERVAL_MS, () => refreshStatus($))
+    $.clock.every(REFRESH_INTERVAL_MS, async () => {
+      await pollLiveFiveHour($)
+      refreshStatus($)
+    })
 
     return next(e)
   })
