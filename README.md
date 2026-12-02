@@ -1,15 +1,21 @@
-# Claude-Mods
+# Claude Mods
 
-Eigene Mods für Claude Code.
+My Claude Code mods in one repository, one folder per mod, each with its own `.claude-plugin/plugin.json`.
 
-- **commit-guard:** blockiert Attribution in Commit-Messages und destruktive Git-Befehle.
-- **status-line:** eine Statuszeile mit den bearbeiteten Repos (Branch, Anzahl geänderter Dateien), dem verbrauchten 5h-Limit, den Session-Kosten (EUR), den Tokens und dem Live-Füllstand des Kontexts (Einstellung `usdToEur`).
+| Mod | Folder | What it does |
+| --- | --- | --- |
+| synthwave-84 | `claude-synthwave-84` | Synthwave '84 look for the Claude UI, with a command band, a command log and notification chimes. |
+| commit-guard | `claude-commit-guard` | Blocks attribution in commit messages and destructive git commands. |
+| status-line | `claude-status-line` | Status line with the 5h limit, session cost (EUR), tokens and live context fill. |
 
-## Installation
+## Install
 
 ```
+/plugin install synthwave-84 --marketplace Neyu703/claude-mods
 /plugin install commit-guard --marketplace Neyu703/claude-mods
 /plugin install status-line --marketplace Neyu703/claude-mods
 ```
 
-Aus der Shell: `claude plugin install <mod> --marketplace Neyu703/claude-mods`.
+From a shell: `claude plugin install <mod> --marketplace Neyu703/claude-mods`.
+
+In a running session, `/reload-plugins` loads a change.

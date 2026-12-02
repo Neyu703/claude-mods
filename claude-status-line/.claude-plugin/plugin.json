@@ -1,0 +1,13 @@
+{
+  "name": "status-line",
+  "version": "0.4.2",
+  "description": "Status line with the 5h limit, session cost (EUR), tokens and live context fill.",
+  "userConfig": {
+    "usdToEur": {
+      "type": "number",
+      "title": "USD to EUR exchange rate",
+      "description": "Rate used to convert the cost (USD) to euros.",
+      "default": 0.86
+    }
+  }
+}
