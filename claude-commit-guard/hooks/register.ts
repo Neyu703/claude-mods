@@ -5,31 +5,31 @@ type GuardRule = { pattern: RegExp; reason: string }
 const GUARD_RULES: GuardRule[] = [
   {
     pattern: /\bgit\b[^\n]*\bcommit\b[\s\S]*(co-authored-by|generated with)/i,
-    reason: 'Commit-Messages dürfen keine Attribution (Co-Authored-By o. Ä.) enthalten.',
+    reason: 'Commit messages must not carry attribution (Co-Authored-By or similar).',
   },
   {
     pattern: /\bgit\b[^\n]*\bcommit\b[^\n]*(--no-verify|\s-n\b|--no-gpg-sign)/,
-    reason: 'Hooks und Signierung beim Commit nicht umgehen.',
+    reason: 'Do not bypass hooks or signing when committing.',
   },
   {
     pattern: /\bgit\b[^\n]*\breset\b[^\n]*--hard/,
-    reason: '`git reset --hard` verwirft Änderungen. Bitte erst Umfang bestätigen lassen.',
+    reason: '`git reset --hard` discards changes. Confirm the scope first.',
   },
   {
     pattern: /\bgit\b[^\n]*\bpush\b[^\n]*(\s--force\b|\s--force-with-lease\b|\s-f\b)/,
-    reason: 'Force-Push nur nach ausdrücklichem Okay.',
+    reason: 'Force-push only after explicit approval.',
   },
   {
     pattern: /\bgit\b[^\n]*\bclean\b[^\n]*\s-[a-z]*f/,
-    reason: '`git clean -f` löscht untracked Dateien dauerhaft.',
+    reason: '`git clean -f` permanently deletes untracked files.',
   },
   {
     pattern: /\bgit\b[^\n]*\b(checkout|restore)\b[^\n]*(\s--\s|\s\.(\s|$))/,
-    reason: 'Verwirft Arbeitsverzeichnis-Änderungen. Bitte erst Umfang bestätigen lassen.',
+    reason: 'Discards working-tree changes. Confirm the scope first.',
   },
   {
     pattern: /\bgit\b[^\n]*\bbranch\b[^\n]*\s-D\b/,
-    reason: '`git branch -D` löscht einen Branch ungemergt.',
+    reason: '`git branch -D` deletes a branch that is not merged.',
   },
 ]
 

@@ -48,7 +48,7 @@ function formatLimit(): string {
   }
 
   if (fiveHourReading.resetsAt !== undefined && Date.parse(fiveHourReading.resetsAt) < Date.now()) {
-    return 'zurückgesetzt'
+    return 'reset'
   }
 
   if (fiveHourReading.resetsAt === undefined) {
