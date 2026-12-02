@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-label="commit-guard blocking a force-push, a hard reset and a commit with attribution">
+  <style>
+    text { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 14px; fill: #e6e6ef; }
+    .dim { fill: #9a9ab0; }
+    .bad { fill: #ff6b78; }
+    .ok { fill: #72f1b8; }
+  </style>
+  <rect width="900" height="300" rx="12" fill="#14141b"/>
+  <circle cx="26" cy="24" r="6" fill="#fe4450"/><circle cx="46" cy="24" r="6" fill="#fede5d"/><circle cx="66" cy="24" r="6" fill="#72f1b8"/>
+
+  <text x="24" y="68"><tspan class="ok">$</tspan> git push --force origin main</text>
+  <text x="24" y="92" class="bad">✗ commit-guard: Force-push only after explicit approval.</text>
+
+  <text x="24" y="136"><tspan class="ok">$</tspan> git reset --hard HEAD~3</text>
+  <text x="24" y="160" class="bad">✗ commit-guard: `git reset --hard` discards changes. Confirm the scope first.</text>
+
+  <text x="24" y="204"><tspan class="ok">$</tspan> git commit -m "fix: typo" -m "Co-Authored-By: ..."</text>
+  <text x="24" y="228" class="bad">✗ commit-guard: Commit messages must not carry attribution (Co-Authored-By or similar).</text>
+
+  <text x="24" y="272" class="dim">Also blocked: --no-verify, git clean -f, git checkout -- ., git branch -D</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" role="img" aria-label="Synthwave '84 look: neon message bubbles, tool cards, a command band above the input box">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d1a2b"/>
+      <stop offset="0.3" stop-color="#2a1d3d"/>
+      <stop offset="0.52" stop-color="#241b30"/>
+      <stop offset="1" stop-color="#241b30"/>
+    </linearGradient>
+    <filter id="glowPink" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glowCyan" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; fill: #fdfdfd; }
+    .code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 14px; }
+    .dim { fill: #9ea3cf; }
+  </style>
+  <rect width="900" height="540" rx="14" fill="url(#ground)"/>
+
+  <rect x="470" y="28" width="400" height="48" rx="14" fill="#2e1f3e" stroke="#ff7edb" stroke-width="1.5" filter="url(#glowPink)"/>
+  <text x="490" y="58">Run the tests and fix what fails</text>
+
+  <rect x="30" y="98" width="640" height="150" rx="14" fill="#241b2f" stroke="#36f9f6" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="50" y="128">Two tests fail because the date helper ignores the time zone.</text>
+  <text x="50" y="152">I am running the suite first, then I will patch the helper.</text>
+
+  <rect x="50" y="170" width="600" height="30" rx="8" fill="#1d1a2b" stroke="#36f9f6" filter="url(#glowCyan)"/>
+  <text x="64" y="190" class="code" style="fill:#36f9f6">Bash   npm test -- --runInBand</text>
+  <text x="560" y="190" class="code dim">12 s</text>
+
+  <rect x="50" y="208" width="600" height="30" rx="8" fill="#1d1a2b" stroke="#fe4450" stroke-width="1.5"/>
+  <text x="64" y="228" class="code" style="fill:#ff6b78">Bash   npm run lint   exit 1</text>
+
+  <rect x="30" y="268" width="640" height="104" rx="14" fill="#241b2f" stroke="#fe4450" stroke-width="1.5"/>
+  <text x="50" y="296" class="code" style="fill:#ff6b78">src/date.ts  12:4  error  Unexpected any</text>
+  <text x="50" y="320" class="code" style="fill:#ff6b78">1 problem (1 error, 0 warnings)</text>
+  <text x="50" y="352" class="dim" style="font-size:13px">A failed tool result gets a red frame.</text>
+
+  <g transform="translate(0,388)">
+    <text x="40" y="22" style="fill:#ff7edb">▲</text>
+    <text x="62" y="22" class="dim">4 commands</text>
+    <text x="156" y="22" style="fill:#fe4450">· 1 failed</text>
+    <rect x="770" y="2" width="90" height="28" rx="8" fill="none" stroke="#ff7edb" stroke-opacity="0.6"/>
+    <text x="800" y="22">Log</text>
+  </g>
+
+  <rect x="30" y="432" width="840" height="56" rx="16" fill="#262335" stroke="#ff7edb" stroke-opacity="0.45"/>
+  <text x="62" y="466" class="dim">Type / for commands</text>
+  <text x="30" y="516" class="dim" style="font-size:12px">/synthwave full | subtle | off</text>
+</svg>
