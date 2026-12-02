@@ -2,11 +2,25 @@
 
 My Claude Code mods in one repository, one folder per mod, each with its own `.claude-plugin/plugin.json`.
 
-| Mod | Folder | What it does |
-| --- | --- | --- |
-| synthwave-84 | `claude-synthwave-84` | Synthwave '84 look for the Claude UI, with a command band, a command log and notification chimes. |
-| commit-guard | `claude-commit-guard` | Blocks attribution in commit messages and destructive git commands. |
-| status-line | `claude-status-line` | Status line with the 5h limit, session cost (EUR), tokens and live context fill. |
+## synthwave-84
+
+Synthwave '84 look for the Claude UI: neon message bubbles and tool cards, red frames for failed output, a command band with a log pane, and notification chimes. Details in [its README](claude-synthwave-84/README.md).
+
+![Synthwave '84 preview](claude-synthwave-84/docs/preview.svg)
+
+## commit-guard
+
+Blocks attribution in commit messages and destructive git commands (force-push, `reset --hard`, `clean -f`, `--no-verify`, `branch -D`, discarding the working tree).
+
+![commit-guard preview](claude-commit-guard/docs/preview.svg)
+
+## status-line
+
+Status line with the 5h limit, session cost (EUR), tokens and live context fill. The exchange rate is the `usdToEur` option (default 0.86).
+
+![status-line preview](claude-status-line/docs/preview.svg)
+
+The previews are illustrations drawn from the real colors and texts of each mod.
 
 ## Install
 
