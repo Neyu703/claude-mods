@@ -20,6 +20,10 @@ Status line with the 5h limit, session cost (EUR), tokens and live context fill.
 
 ![status-line preview](claude-status-line/docs/preview.svg)
 
+## fail-sound
+
+Plays a random sound (boom, clang, thud) and shows a toast when a Bash or PowerShell command fails. On Windows the clip plays through PowerShell, as the engine has no player there.
+
 The previews are illustrations drawn from the real colors and texts of each mod.
 
 ## Install
@@ -28,6 +32,7 @@ The previews are illustrations drawn from the real colors and texts of each mod.
 /plugin install synthwave-84 --marketplace Neyu703/claude-mods
 /plugin install commit-guard --marketplace Neyu703/claude-mods
 /plugin install status-line --marketplace Neyu703/claude-mods
+/plugin install fail-sound --marketplace Neyu703/claude-mods
 ```
 
 From a shell: `claude plugin install <mod> --marketplace Neyu703/claude-mods`.
