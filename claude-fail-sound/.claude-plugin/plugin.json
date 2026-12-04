@@ -1,0 +1,5 @@
+{
+  "name": "fail-sound",
+  "version": "0.1.0",
+  "description": "Plays a short random sound (boom, metal clang, thud) and shows a toast whenever a command fails."
+}

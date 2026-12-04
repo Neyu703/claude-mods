@@ -4,6 +4,7 @@
   "plugins": [
     { "name": "synthwave-84", "source": "./claude-synthwave-84" },
     { "name": "commit-guard", "source": "./claude-commit-guard" },
-    { "name": "status-line", "source": "./claude-status-line" }
+    { "name": "status-line", "source": "./claude-status-line" },
+    { "name": "fail-sound", "source": "./claude-fail-sound" }
   ]
 }
