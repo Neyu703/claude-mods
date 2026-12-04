@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 
-const SOUNDS = ['boom', 'clang1', 'clang2', 'clang3', 'thud'] as const
+const SOUNDS = ['fahhh'] as const
 const COMMAND_TOOLS = new Set(['Bash', 'PowerShell'])
 const COOLDOWN_MS = 1500
 
@@ -24,15 +24,20 @@ export const register: Register = on => {
     lastPlayedAt = now
 
     $.ui.toast(pickRandom(TOASTS))
-    const asset = `sounds/${pickRandom(SOUNDS)}.wav`
+    const asset = `sounds/${pickRandom(SOUNDS)}.mp3`
     // $.audio.play has no player on Windows terminals and resolves silently,
     // so play the file through the OS instead (not awaited: don't delay the result).
     const file = `${$.plugin.root}/${asset}`.replace(/\//g, '\\')
+    const script = [
+      'Add-Type -AssemblyName presentationCore',
+      '$player = New-Object System.Windows.Media.MediaPlayer',
+      `$player.Open([uri]'${file}')`,
+      'while (-not $player.NaturalDuration.HasTimeSpan) { Start-Sleep -Milliseconds 50 }',
+      '$player.Play()',
+      'Start-Sleep -Milliseconds ($player.NaturalDuration.TimeSpan.TotalMilliseconds + 200)',
+    ].join('; ')
     $.process
-      .run(
-        ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', `(New-Object Media.SoundPlayer '${file}').PlaySync()`],
-        { timeoutMs: 10000 },
-      )
+      .run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script], { timeoutMs: 15000 })
       .catch(() => $.audio.play({ asset }))
       .catch(() => {
         // No player at all: the toast alone is the signal.
