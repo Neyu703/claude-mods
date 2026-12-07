@@ -1,6 +1,6 @@
 {
   "name": "status-line",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Status line with the 5h limit, session cost (EUR), tokens and live context fill.",
   "userConfig": {
     "usdToEur": {
