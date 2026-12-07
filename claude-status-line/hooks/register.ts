@@ -115,14 +115,26 @@ function addUsage(usage: ModelUsage): void {
   sessionTokens += usage.input_tokens + usage.cache_creation_input_tokens + usage.cache_read_input_tokens + usage.output_tokens
 }
 
+function formatStatus(): string {
+  return [formatLimit(), formatCost()].join(' · ')
+}
+
 function refreshStatus($: EngineInterface): void {
-  $.ui.status([formatLimit(), formatCost()].join(' · '))
+  $.ui.status(formatStatus())
 }
 
 export const register: Register = (on, options) => {
   usdToEur = Number(options.usdToEur) || usdToEur
 
+  // Same text as the status line, for sessions that run hooks but do not draw it (e.g. Projects).
+  on('command.run', { command: 'limit' }, async $ => {
+    await pollLiveFiveHour($)
+
+    return { text: formatStatus() }
+  })
+
   on('session.start', async ($, e, next) => {
+    await $.command.register({ name: 'limit', description: 'Show the status line values as text' })
     const usage = await $.session.usage()
     readFiveHour(usage.rateLimits)
     contextUsage = usage.context
