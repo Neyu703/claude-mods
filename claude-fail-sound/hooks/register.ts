@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 
-const SOUNDS = ['fahhh.mp3', 'vine-boom.mp3', 'boom.wav', 'drop.wav', 'thud.wav', 'pipe.wav'] as const
+const SOUNDS = ['fahhh', 'vine-boom'] as const
 const COMMAND_TOOLS = new Set(['Bash', 'PowerShell'])
 const COOLDOWN_MS = 1500
 
@@ -24,7 +24,7 @@ export const register: Register = on => {
     lastPlayedAt = now
 
     $.ui.toast(pickRandom(TOASTS))
-    const asset = `sounds/${pickRandom(SOUNDS)}`
+    const asset = `sounds/${pickRandom(SOUNDS)}.mp3`
     // $.audio.play has no player on Windows terminals and resolves silently,
     // so play the file through the OS instead (not awaited: don't delay the result).
     const file = `${$.plugin.root}/${asset}`.replace(/\//g, '\\')

@@ -22,7 +22,7 @@ Status line with the 5h limit, session cost (EUR), tokens and live context fill.
 
 ## fail-sound
 
-Plays a random meme sound (Fahhh, Vine Boom, boom, drop, thud, metal bar) and shows a toast when a Bash or PowerShell command fails. On Windows the clip plays through PowerShell, as the engine has no player there. Boom, drop, thud and the metal bar are CC0, from [Woven SFX](https://www.woven.video/sfx/boom-sound-effect) and [BigSoundBank](https://bigsoundbank.com/iron-bar-falling-1-s0234.html).
+Plays a random meme sound (Fahhh, Vine Boom) and shows a toast when a Bash or PowerShell command fails. On Windows the clip plays through PowerShell, as the engine has no player there.
 
 The previews are illustrations drawn from the real colors and texts of each mod.
 
