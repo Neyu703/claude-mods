@@ -16,7 +16,7 @@ Blocks attribution in commit messages and destructive git commands (force-push, 
 
 ## status-line
 
-Status line with the 5h limit, session cost (EUR), tokens and live context fill. The exchange rate is the `usdToEur` option (default 0.86).
+Status line with the 5h limit, session cost (EUR), tokens and live context fill, in a row above the message box. The exchange rate is the `usdToEur` option (default 0.86).
 
 ![status-line preview](claude-status-line/docs/preview.svg)
 
