@@ -22,7 +22,7 @@ Status line with the 5h and weekly limits, session cost (EUR), tokens and live c
 
 ## fail-sound
 
-Plays a random meme sound (Fahhh, Vine Boom) and shows a toast when a Bash or PowerShell command fails. On Windows the clip plays through PowerShell, as the engine has no player there.
+Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast when a Bash or PowerShell command fails. On Windows the clip plays through PowerShell, as the engine has no player there.
 
 The previews are illustrations drawn from the real colors and texts of each mod.
 
