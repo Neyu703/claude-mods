@@ -11,7 +11,10 @@ const LOCAL_REFRESH_MS = 2_000
 const LIMIT_POLL_MS = 30_000
 const WINDOW_MINUTES: Record<LimitKind, number> = { five_hour: 5 * 60, seven_day: 7 * 24 * 60 }
 const LIMIT_KINDS: readonly LimitKind[] = ['five_hour', 'seven_day']
-const BAR_CELLS = 10
+const BAR_CELLS = 8
+// Widths (in the band's columns) from which the row has room for the fuller layouts.
+const WIDE_COLUMNS = 110
+const MEDIUM_COLUMNS = 66
 
 // Synthwave '84 accents; they read on the dark and the light theme alike.
 const PINK = '#ff7edb'
@@ -177,21 +180,11 @@ function formatStatus(view: StatusView): string {
   return [formatLimit(view.limit), ...week, view.costText, `${formatTokens(view.sessionTokens)} Tok`, `Ctx ${formatContext(view)}`].join(' · ')
 }
 
-// A bar of BAR_CELLS cells split into filled and empty; markerPercent puts a pace tick into it.
-function barParts(percent: number, markerPercent?: number): { filled: string; rest: string; marker: string; tailFilled: string; tailRest: string } {
-  const cellOf = (value: number): number => Math.min(BAR_CELLS, Math.max(0, Math.round((value / 100) * BAR_CELLS)))
-  const cells: string[] = Array.from({ length: BAR_CELLS }, (_, index) => (index < cellOf(percent) ? '━' : '─'))
-  const markerIndex: number = markerPercent === undefined ? BAR_CELLS : Math.min(BAR_CELLS - 1, cellOf(markerPercent))
-  const filledLength: number = cellOf(percent)
-  const part = (from: number, to: number): string => cells.slice(from, to).join('')
+// Filled and hollow segments: they stay apart in the app's proportional font, unlike line characters.
+function barParts(percent: number): { filled: string; rest: string } {
+  const filledCells: number = Math.min(BAR_CELLS, Math.max(0, Math.round((percent / 100) * BAR_CELLS)))
 
-  return {
-    filled: part(0, Math.min(filledLength, markerIndex)),
-    rest: part(Math.min(filledLength, markerIndex), markerIndex),
-    marker: markerPercent === undefined ? '' : '┃',
-    tailFilled: part(markerIndex + 1, Math.max(filledLength, markerIndex + 1)),
-    tailRest: part(Math.max(filledLength, markerIndex + 1), BAR_CELLS),
-  }
+  return { filled: '▰'.repeat(filledCells), rest: '▱'.repeat(BAR_CELLS - filledCells) }
 }
 
 function limitColor(gauge: Gauge): string {
@@ -245,49 +238,50 @@ export const register: Register = (on, options) => {
 
     const { Box, Text } = $.ui.resolve(e)
     const fill = contextPercent(view)
+    const isWide: boolean = e.props.bodyColumns >= WIDE_COLUMNS
+    const isMedium: boolean = e.props.bodyColumns >= MEDIUM_COLUMNS
 
-    const bar = (percent: number, color: string, markerPercent?: number) => {
-      const parts = barParts(percent, markerPercent)
+    const bar = (percent: number, color: string) => {
+      const parts = barParts(percent)
 
       return (
         <Box>
           <Text color={color}>{parts.filled}</Text>
           <Text dimColor>{parts.rest}</Text>
-          {parts.marker !== '' && <Text>{parts.marker}</Text>}
-          <Text color={color}>{parts.tailFilled}</Text>
-          <Text dimColor>{parts.tailRest}</Text>
         </Box>
       )
     }
 
-    const limit = (label: string, gauge: Gauge) => (
-      <Box gap={1}>
-        <Text bold>{label}</Text>
-        {(gauge.state === 'running' || gauge.state === 'open') &&
-          bar(gauge.percent, limitColor(gauge), gauge.state === 'running' ? gauge.elapsedPercent : undefined)}
-        <Text color={limitColor(gauge)}>{gauge.state === 'running' || gauge.state === 'open' ? `${gauge.percent} %` : formatLimit(gauge)}</Text>
-        {gauge.state === 'running' && <Text dimColor>↻ {formatDuration(gauge.minutesLeft)}</Text>}
-        {gauge.state === 'running' && gauge.chillMinutes > 0 && <Text color={YELLOW}>⏸ {formatDuration(gauge.chillMinutes)}</Text>}
-      </Box>
-    )
+    const limit = (label: string, gauge: Gauge, hasDetails: boolean) => {
+      const percent: number | undefined = gauge.state === 'running' || gauge.state === 'open' ? gauge.percent : undefined
+
+      return (
+        <Box gap={1}>
+          <Text dimColor>{label}</Text>
+          {isWide && percent !== undefined && bar(percent, limitColor(gauge))}
+          <Text color={limitColor(gauge)}>{percent === undefined ? formatLimit(gauge) : `${percent} %`}</Text>
+          {hasDetails && gauge.state === 'running' && <Text dimColor>↻ {formatDuration(gauge.minutesLeft)}</Text>}
+          {hasDetails && gauge.state === 'running' && gauge.chillMinutes > 0 && (
+            <Text color={YELLOW}>⏸ {formatDuration(gauge.chillMinutes)}</Text>
+          )}
+        </Box>
+      )
+    }
 
     return (
-      <Box width="100%" justifyContent="space-between" flexWrap="wrap" columnGap={3}>
-        <Box columnGap={3} flexWrap="wrap">
-          {limit('5h', view.limit)}
-          {view.week.state !== 'unknown' && limit('7d', view.week)}
+      <Box width="100%" justifyContent="space-between" flexWrap="wrap" columnGap={2}>
+        <Box columnGap={isMedium ? 4 : 2} flexWrap="wrap">
+          {limit('5h', view.limit, isMedium)}
+          {view.week.state !== 'unknown' && limit('7d', view.week, isWide)}
           <Box gap={1}>
-            <Text bold>Ctx</Text>
-            {fill !== undefined && bar(fill, contextColor(fill))}
+            <Text dimColor>Ctx</Text>
+            {isWide && fill !== undefined && bar(fill, contextColor(fill))}
             <Text color={contextColor(fill ?? 0)}>{fill === undefined ? '–' : `${fill} %`}</Text>
-            <Text dimColor>
-              {view.contextTokens === undefined ? '–' : formatTokens(view.contextTokens)}/{formatTokens(view.contextLimit)}
-            </Text>
           </Box>
         </Box>
         <Box gap={1}>
-          <Text>{view.costText}</Text>
-          <Text dimColor>· {formatTokens(view.sessionTokens)} Tok</Text>
+          <Text dimColor>{view.costText}</Text>
+          {isWide && view.sessionTokens > 0 && <Text dimColor>· {formatTokens(view.sessionTokens)} Tok</Text>}
         </Box>
       </Box>
     )

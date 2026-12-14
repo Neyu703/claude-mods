@@ -1,6 +1,6 @@
 {
   "name": "status-line",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Status line with the 5h and weekly limits, session cost (EUR), tokens and live context fill, shown above the message box.",
   "types": "./types/index.d.ts",
   "userConfig": {
