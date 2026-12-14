@@ -1,3 +1,4 @@
+import { atom, read, update } from 'claude-code'
 import type { EngineInterface, ModelUsage, Register, SessionContextUsage, SessionRateLimit } from 'claude-code'
 
 type LimitReading = { percent: number; resetsAt?: string; readAt: number }
@@ -13,6 +14,8 @@ let sessionCostUsd: number | undefined
 let usdToEur = 0.86
 let contextUsage: SessionContextUsage | undefined
 let compactThreshold: number | undefined
+
+const statusText = atom({ plugin: 'status-line', key: 'text' } as const, '')
 
 function readFiveHour(rateLimits: readonly SessionRateLimit[]): void {
   const window = rateLimits.find(limit => limit.kind === 'five_hour')
@@ -119,8 +122,8 @@ function formatStatus(): string {
   return [formatLimit(), formatCost()].join(' · ')
 }
 
-function refreshStatus($: EngineInterface): void {
-  $.ui.status(formatStatus())
+async function refreshStatus($: EngineInterface): Promise<void> {
+  await update($, statusText, () => formatStatus())
 }
 
 export const register: Register = (on, options) => {
@@ -133,6 +136,19 @@ export const register: Register = (on, options) => {
     return { text: formatStatus() }
   })
 
+  // Drawn as a row above the message box: the app's own status slot gets squeezed and truncated.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const text = await read($, statusText)
+
+    if (e.props.hasSurvey || text === '') {
+      return next(e)
+    }
+
+    const { Text } = $.ui.resolve(e)
+
+    return <Text dimColor>{text}</Text>
+  })
+
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'limit', description: 'Show the status line values as text' })
     const usage = await $.session.usage()
@@ -141,20 +157,22 @@ export const register: Register = (on, options) => {
     sessionCostUsd = usage.cost?.usd
     await readCompactThreshold($)
     await pollLiveFiveHour($)
-    refreshStatus($)
+    await refreshStatus($)
+    // Clears the entry earlier versions left in the app's status slot.
+    $.ui.status(undefined)
     $.clock.every(REFRESH_INTERVAL_MS, async () => {
       await pollLiveFiveHour($)
-      refreshStatus($)
+      await refreshStatus($)
     })
 
     return next(e)
   })
 
-  on('session.measure', ($, e, next) => {
+  on('session.measure', async ($, e, next) => {
     readFiveHour(e.rateLimits)
     contextUsage = e.context
     sessionCostUsd = e.cost?.usd ?? sessionCostUsd
-    refreshStatus($)
+    await refreshStatus($)
 
     return next(e)
   })
@@ -165,7 +183,7 @@ export const register: Register = (on, options) => {
     }
 
     await readCompactThreshold($)
-    refreshStatus($)
+    await refreshStatus($)
 
     return next(e)
   })
