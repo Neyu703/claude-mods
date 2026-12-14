@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeMessageRule, ThemeSetArgs, ThemeSound, ThemeStyle } from 'claude-code'
 
-import type { LogEntry } from '../types'
+import type { CallLabel } from '../types'
 import { makeColors } from './make-colors.js'
 
 // Synthwave '84 palette.
@@ -214,11 +214,10 @@ async function applyMode($: EngineInterface, mode: Mode): Promise<void> {
   }
 }
 
-// The session's tool calls: the band counts them, the pane lists them, the menu copies them.
-// Change the tag when LogEntry's fields change, so a reload declines the old shape.
-const log = atom({ plugin: 'synthwave-84', key: 'log' } as const, [], { shape: 'log-1' })
-const LOG_LIMIT = 200
-const LOG_PANE = 'synthwave-log'
+// What each tool call did, by call id, for the context menu.
+// Change the tag when the shape changes, so a reload declines the old one.
+const labels = atom({ plugin: 'synthwave-84', key: 'labels' } as const, [], { shape: 'labels-1' })
+const LABEL_HISTORY = 200
 const LABEL_LIMIT = 300
 
 function stringField(input: object, key: string): string | undefined {
@@ -241,12 +240,6 @@ function labelFor(input: object): string {
   return label.length > LABEL_LIMIT ? `${label.slice(0, LABEL_LIMIT)}…` : label
 }
 
-function shortLabel(entry: LogEntry, length: number): string {
-  const firstLine = entry.label.split('\n')[0] ?? ''
-
-  return firstLine.length > length ? `${firstLine.slice(0, length)}…` : firstLine
-}
-
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
@@ -260,7 +253,6 @@ export const register: Register = on => {
       description: 'Synthwave look: full, subtle or off (no argument cycles)',
       argumentHint: 'full | subtle | off',
     })
-    await $.command.register({ name: 'synthwave-log', description: 'Show the tool calls of this session in a side pane' })
     await applyMode($, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
     // Clears the entry earlier versions left; the engine keeps it across reloads.
     $.ui.status(undefined)
@@ -283,71 +275,12 @@ export const register: Register = on => {
     return { text: `Synthwave: ${requested}`, isTextDisplayOnly: true }
   })
 
-  on('command.run', { command: 'synthwave-log' }, async $ => {
-    await $.ui.open({ id: LOG_PANE, title: 'Commands' })
-
-    return { text: 'Command log opened.', isTextDisplayOnly: true }
-  })
-
-  // Records each call and how long it took.
+  // Remembers each call's command or path.
   on('tool.call', async ($, e, next) => {
-    const startedAt = await $.clock.now()
-    const entry: LogEntry = { id: e.tool_use_id, tool: e.tool, label: labelFor(e), seconds: null, isErrored: false }
-    await update($, log, list => [...list, entry].slice(-LOG_LIMIT))
+    const entry: CallLabel = { id: e.tool_use_id, tool: e.tool, label: labelFor(e) }
+    await update($, labels, list => [...list, entry].slice(-LABEL_HISTORY))
 
-    const ran = await next(e)
-    const seconds = Math.round(((await $.clock.now()) - startedAt) / 1000)
-    const isErrored = ran.deny !== undefined || ran.isError === true
-    await update($, log, list => list.map(one => (one.id === entry.id ? { ...one, seconds, isErrored } : one)))
-
-    return ran
-  })
-
-  // A slim row above the message box: calls and failures so far, and a button to the log.
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const list = await read($, log)
-
-    if (e.props.hasSurvey || list.length === 0) {
-      return next(e)
-    }
-
-    const failed = list.filter(entry => entry.isErrored).length
-    const running = list.filter(entry => entry.seconds === null).length
-    const { Box, Button, Text } = $.ui.resolve(e)
-
-    return (
-      <Box gap={1}>
-        <Text color={PINK}>▲</Text>
-        <Text dimColor>{list.length} {list.length === 1 ? 'command' : 'commands'}</Text>
-        {running > 0 && <Text color={CYAN}>· {running} running</Text>}
-        {failed > 0 && <Text color={RED}>· {failed} failed</Text>}
-        <Button key="log" label="Log" onPress={() => $.ui.open({ id: LOG_PANE, title: 'Commands' })} />
-      </Box>
-    )
-  })
-
-  // The side pane: the latest calls, newest last, failures in red.
-  on('ui.render', { component: 'Pane', requestId: LOG_PANE }, async ($, e) => {
-    const { Box, Text } = $.ui.resolve(e)
-    const list = await read($, log)
-    const room = Math.max(1, (e.viewport?.rows ?? 30) - 2)
-    const width = Math.max(20, e.props.bodyColumns - 14)
-
-    return (
-      <Box flexDirection="column">
-        {list.length === 0 && <Text dimColor>No commands yet.</Text>}
-        {list.slice(-room).map(entry => (
-          <Box key={entry.id} gap={1}>
-            <Text color={entry.seconds === null ? CYAN : entry.isErrored ? RED : GREEN}>
-              {entry.seconds === null ? '…' : entry.isErrored ? '✗' : '✓'}
-            </Text>
-            <Text dimColor>{entry.tool}</Text>
-            <Text wrap="truncate-end">{shortLabel(entry, width)}</Text>
-            {entry.seconds !== null && entry.seconds >= 1 && <Text dimColor>{entry.seconds}s</Text>}
-          </Box>
-        ))}
-      </Box>
-    )
+    return next(e)
   })
 
   // A failed call's output in a red frame, so failures stand out while scrolling.
@@ -374,7 +307,7 @@ export const register: Register = on => {
       return next(e)
     }
 
-    const entry = (await read($, log)).find(one => one.id === row.requestId)
+    const entry = (await read($, labels)).find(one => one.id === row.requestId)
 
     if (entry === undefined || entry.label === '') {
       return next(e)

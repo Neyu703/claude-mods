@@ -5,8 +5,6 @@ A Claude Code mod with a synthwave look: neon pink and cyan on a purple night, w
 - Colors for the whole app, brighter diff colors, stronger borders, Synthwave code highlighting
 - Messages and tool calls as neon cards
 - Failed tool output in a red frame
-- A band above the message box counting this session's commands and failures, with a **Log** button
-- `/synthwave-log`: a side pane listing the session's commands
 - Right-click a tool row: copy its command or path
 - Notification chimes when Claude is done, needs an answer, or failed (turn on the speaker in the title bar)
 - `/synthwave full | subtle | off`: full neon, subtle (no glow), or off; remembered across sessions
