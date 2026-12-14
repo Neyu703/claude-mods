@@ -1,5 +1,5 @@
 {
   "name": "fail-sound",
-  "version": "0.2.1",
-  "description": "Plays a random meme sound (Fahhh, Vine Boom) and shows a toast whenever a command fails."
+  "version": "0.3.0",
+  "description": "Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast whenever a command fails."
 }

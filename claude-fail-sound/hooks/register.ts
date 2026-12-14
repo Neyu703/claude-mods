@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 
-const SOUNDS = ['fahhh', 'vine-boom'] as const
+const SOUNDS = ['fahhh', 'vine-boom', 'bruh', 'windows-error', 'sad-trombone', 'metal-pipe', 'oof'] as const
 const COMMAND_TOOLS = new Set(['Bash', 'PowerShell'])
 const COOLDOWN_MS = 1500
 
