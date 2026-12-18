@@ -51,6 +51,10 @@ type Palette = {
   textMuted: Hex
   userBg: Hex
   assistantBg: Hex
+  // Second neon: assistant bubbles, tool cards and the pro role.
+  secondary: Hex
+  // Light mode: a darker accent for light ground and tinted surfaces 0 to 3.
+  light: { accent: Hex; success?: Hex; surfaces: readonly [Hex, Hex, Hex, Hex]; userBg: Hex; assistantBg: Hex }
 }
 
 // Only the dark side differs per palette; light mode is shared.
@@ -68,6 +72,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#9ea3cf',
     userBg: '#2e1f3e',
     assistantBg: '#241b2f',
+    secondary: CYAN,
+    light: { accent: '#0e7c8c', surfaces: ['#d6d3df', '#dddae5', '#e3e1ea', '#e3e1ea'], userBg: '#cfcbe0', assistantBg: '#e8e6ee' },
   },
   // Success moves to cyan, since mint sits too close to toxic green.
   {
@@ -83,6 +89,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#9fcfa8',
     userBg: '#17301d',
     assistantBg: '#111d14',
+    secondary: CYAN,
+    light: { accent: '#1f7a00', success: '#0e7c8c', surfaces: ['#d3dfd4', '#dbe6dc', '#e2ece3', '#e2ece3'], userBg: '#c9ddcb', assistantBg: '#e4eee5' },
   },
   {
     id: 'ozean',
@@ -97,6 +105,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#93bcc6',
     userBg: '#10303a',
     assistantBg: '#0b2026',
+    secondary: '#6bb4ff',
+    light: { accent: '#006d99', surfaces: ['#d1dfe3', '#d9e6ea', '#e0ecef', '#e0ecef'], userBg: '#c5dde3', assistantBg: '#e3eef1' },
   },
   {
     id: 'amber',
@@ -111,6 +121,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#c9ab86',
     userBg: '#3a2814',
     assistantBg: '#241810',
+    secondary: '#ff7a45',
+    light: { accent: '#8f5400', surfaces: ['#e6dccb', '#ece3d4', '#f1e9dc', '#f1e9dc'], userBg: '#e8d8bc', assistantBg: '#f2eadf' },
   },
   {
     id: 'blutrot',
@@ -125,6 +137,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#c99aa5',
     userBg: '#3d1520',
     assistantBg: '#241015',
+    secondary: '#ff9a5c',
+    light: { accent: '#b8153b', surfaces: ['#e5d5d9', '#ebdde0', '#f0e4e7', '#f0e4e7'], userBg: '#ebcdd4', assistantBg: '#f2e6e9' },
   },
   {
     id: 'violett-eis',
@@ -139,6 +153,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#9aa6d6',
     userBg: '#1e2a52',
     assistantBg: '#121830',
+    secondary: '#7cf7e0',
+    light: { accent: '#5b3fc4', surfaces: ['#d6d9ea', '#dde0ef', '#e4e6f3', '#e4e6f3'], userBg: '#ccd0ea', assistantBg: '#e6e8f4' },
   },
   {
     id: 'cyber-gelb',
@@ -153,6 +169,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#b0b38a',
     userBg: '#26280f',
     assistantBg: '#15160c',
+    secondary: CYAN,
+    light: { accent: '#666b00', surfaces: ['#dfe0c9', '#e5e6d1', '#eaebd9', '#eaebd9'], userBg: '#d9dbb4', assistantBg: '#ecedde' },
   },
   {
     id: 'plasma',
@@ -167,6 +185,8 @@ const PALETTES: readonly Palette[] = [
     textMuted: '#c99ac5',
     userBg: '#3d1546',
     assistantBg: '#240f2a',
+    secondary: CYAN,
+    light: { accent: '#a8009a', surfaces: ['#e3d3e3', '#e9dbe9', '#eee2ee', '#eee2ee'], userBg: '#e6cbe6', assistantBg: '#f0e5f0' },
   },
 ]
 
@@ -181,7 +201,7 @@ function defaultPalette(instance: Instance): Palette {
 }
 
 function makeLook(palette: Palette) {
-  const { accent, success, neonBorder, userGlow, subtleBorder, surfaces, textSecondary, textMuted, userBg, assistantBg } = palette
+  const { accent, success, neonBorder, userGlow, subtleBorder, surfaces, textSecondary, textMuted, userBg, assistantBg, secondary } = palette
   const label = palette.id === 'synthwave' ? "Synthwave '84" : `Synthwave '84 · ${palette.label}`
 
   // Dark is the neon night; light is a muted slate dusk with teal accents, easy on the eyes.
@@ -189,15 +209,15 @@ function makeLook(palette: Palette) {
     label,
     contrast: 'more',
     codeTheme: { dark: 'synthwave-84', light: 'github-light' },
-    roles: { accent, danger: RED, success, warning: YELLOW, pro: CYAN },
+    roles: { accent, danger: RED, success, warning: YELLOW, pro: secondary },
     light: {
-      roles: { accent: '#0e7c8c', pro: '#6a3fb0', success: '#1a8a4a', warning: '#a87400', danger: '#c0283f' },
+      roles: { accent: palette.light.accent, pro: '#6a3fb0', success: palette.light.success ?? '#1a8a4a', warning: '#a87400', danger: '#c0283f' },
       gray: {
         anchors: {
-          'surface-0': '#d6d3df',
-          'surface-1': '#dddae5',
-          'surface-2': '#e3e1ea',
-          'surface-3': '#e3e1ea',
+          'surface-0': palette.light.surfaces[0],
+          'surface-1': palette.light.surfaces[1],
+          'surface-2': palette.light.surfaces[2],
+          'surface-3': palette.light.surfaces[3],
           'text-primary': '#15121d',
           'text-secondary': '#2f2a3c',
           'text-muted': '#46405a',
@@ -239,9 +259,9 @@ function makeLook(palette: Palette) {
       },
       light: {
         ...baseTheme.inputs.light,
-        'bg-user-message': '#cfcbe0',
+        'bg-user-message': palette.light.userBg,
         'text-user-message': '#15121d',
-        'bg-assistant-message': '#e8e6ee',
+        'bg-assistant-message': palette.light.assistantBg,
         'text-assistant-message': '#15121d',
       },
     },
@@ -261,20 +281,20 @@ function makeLook(palette: Palette) {
       ...bubble,
       color: 'text-assistant-message',
       backgroundColor: 'bg-assistant-message',
-      borderColor: '#36f9f655',
-      shadow: { x: 0, y: 0, blur: 12, color: '#36f9f633' },
+      borderColor: `${secondary}55`,
+      shadow: { x: 0, y: 0, blur: 12, color: `${secondary}33` },
     },
     // Each tool call as its own card, so commands stand apart from the prose.
     ToolUse: {
       color: 'text-pro',
       fontFamily: ['code'],
       backgroundColor: 'surface-0',
-      borderColor: CYAN,
+      borderColor: secondary,
       borderWidth: 1,
       radius: 8,
       paddingX: 12,
       paddingY: 8,
-      shadow: { x: 0, y: 0, blur: 10, color: '#36f9f655' },
+      shadow: { x: 0, y: 0, blur: 10, color: `${secondary}55` },
     },
   }
 
@@ -282,12 +302,12 @@ function makeLook(palette: Palette) {
   const SUBTLE_STYLE: ThemeStyle = {
     ...text,
     UserMessage: { ...bubble, color: 'text-user-message', backgroundColor: 'bg-user-message', borderColor: subtleBorder, shadow: 'none' },
-    AssistantMessage: { ...bubble, color: 'text-assistant-message', backgroundColor: 'bg-assistant-message', borderColor: '#36f9f633', shadow: 'none' },
+    AssistantMessage: { ...bubble, color: 'text-assistant-message', backgroundColor: 'bg-assistant-message', borderColor: `${secondary}33`, shadow: 'none' },
     ToolUse: {
       color: 'text-pro',
       fontFamily: ['code'],
       backgroundColor: 'surface-0',
-      borderColor: '#36f9f655',
+      borderColor: `${secondary}55`,
       borderWidth: 1,
       radius: 8,
       paddingX: 12,
@@ -370,7 +390,7 @@ async function detectInstance($: EngineInterface): Promise<Instance> {
   return configDir !== undefined && /\.claude-work[\\/]?$/.test(configDir.trim()) ? 'work' : 'private'
 }
 
-// Set once in session.start; /synthwave and the Farbe pane reuse it.
+// Set once in session.start; /synthwave and the Palette pane reuse it.
 let activeInstance: Instance = 'private'
 
 // One key per instance, so a pick in one never changes the other.
@@ -406,9 +426,9 @@ async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Prom
   }
 }
 
-// What the Farbe pane draws from; the atom redraws it on every change.
+// What the Palette pane draws from; the atom redraws it on every change.
 const paletteChoice = atom({ plugin: 'synthwave-84', key: 'palette' } as const, 'synthwave', { shape: 'palette-1' })
-const PANE = 'farbe'
+const PANE = 'palette'
 
 // Saves the pick for this instance only and applies it in the current mode.
 async function choosePalette($: EngineInterface, palette: Palette): Promise<void> {
@@ -463,7 +483,7 @@ export const register: Register = on => {
       description: 'Synthwave look: full, subtle or off (no argument cycles), or palette <id>',
       argumentHint: 'full | subtle | off | palette <id>',
     })
-    await $.command.register({ name: 'farbe', description: 'Pick the color palette for this instance' })
+    await $.command.register({ name: 'palette', description: 'Pick the color palette for this instance' })
     await update($, paletteChoice, () => palette.id)
     await applyMode($, palette, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
     // Clears the entry earlier versions left; the engine keeps it across reloads.
@@ -500,10 +520,10 @@ export const register: Register = on => {
     return { text: `Synthwave: ${requested}`, isTextDisplayOnly: true }
   })
 
-  on('command.run', { command: 'farbe' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Farbe' })
+  on('command.run', { command: 'palette' }, async $ => {
+    await $.ui.open({ id: PANE, title: 'Palette' })
 
-    return { text: 'Farbe', isTextDisplayOnly: true }
+    return { text: 'Palette', isTextDisplayOnly: true }
   })
 
   // The picker: a dropdown and a swatch preview; the terminal gets a list.
@@ -543,15 +563,19 @@ export const register: Register = on => {
             }
           }}
         />
-        <Box gap={1}>
-          <Box width={8} height={1} backgroundColor={current.accent} />
-          <Box width={8} height={1} backgroundColor={current.success} />
-          <Box width={8} height={1} backgroundColor={current.surfaces[1]} />
-          <Box width={8} height={1} backgroundColor={current.surfaces[3]} />
+        <Box flexDirection="column">
+          <Text dimColor>Hintergrund · Blase · Akzent, dunkel und hell</Text>
+          {PALETTES.map(palette => (
+            <Box key={palette.id} gap={1}>
+              <Text bold={palette.id === current.id}>{(palette.id === current.id ? '› ' : '  ') + palette.label.padEnd(15)}</Text>
+              {[palette.surfaces[0], palette.userBg, palette.accent, palette.light.surfaces[0], palette.light.userBg, palette.light.accent].map(
+                (color, index) => (
+                  <Box key={String(index)} width={index === 3 ? 6 : 4} height={1} backgroundColor={color} marginLeft={index === 3 ? 1 : 0} />
+                ),
+              )}
+            </Box>
+          ))}
         </Box>
-        <Text dimColor>
-          Akzent {current.accent} · Fläche {current.surfaces[1]}
-        </Text>
         {note}
       </Box>
     )

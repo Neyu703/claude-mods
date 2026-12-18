@@ -88,24 +88,29 @@ test('/synthwave palette rejects an unknown id', async ($, on) => {
   expect(stored.has('palette:private')).toBe(false)
 })
 
-const FARBE = {
+const PALETTE = {
   plugin: 'synthwave-84',
   component: 'Pane',
-  requestId: 'farbe',
-  props: { title: 'Farbe', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
+  requestId: 'palette',
+  props: { title: 'Palette', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
 } as const
 
-test('/farbe opens the pane, whose dropdown saves the pick', async ($, on) => {
+test('/palette opens the pane, whose dropdown saves the pick', async ($, on) => {
   const stored = new Map<string, unknown>()
-  stubEngine(on, {}, stored)
+  const themes = stubEngine(on, {}, stored)
   await $.session.start(START)
 
-  expect((await $.command.run({ command: 'farbe', args: '' })).text).toBe('Farbe')
+  expect((await $.command.run({ command: 'palette', args: '' })).text).toBe('Palette')
 
-  const ui = await $.ui.mount({ ...FARBE, surface: 'desktop' })
+  const ui = await $.ui.mount({ ...PALETTE, surface: 'desktop' })
   expect(await ui.find({ type: 'Select', key: 'palette' })).toBeDefined()
   await ui.select({ key: 'palette', value: 'amber' })
   expect(stored.get('palette:private')).toBe('amber')
+  // The window backdrop reads surface-0 and surface-1 of the theme that was just set.
+  expect(themes.at(-1)?.colors?.label).toBe("Synthwave '84 · Amber")
+  expect(themes.at(-1)?.colors?.inputs?.dark?.['gray-850']).toBe('#241810')
+  expect(themes.at(-1)?.colors?.inputs?.dark?.['gray-900']).toBe('#1a1109')
+  expect(themes.at(-1)?.colors?.inputs?.light?.['bg-user-message']).toBe('#e8d8bc')
   await ui.unmount()
 })
 
@@ -113,7 +118,7 @@ test('the terminal pane lists the palettes and names the command', async ($, on)
   stubEngine(on)
   await $.session.start(START)
 
-  const ui = await $.ui.mount({ ...FARBE, surface: 'terminal' })
+  const ui = await $.ui.mount({ ...PALETTE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /\/synthwave palette/ })).toBeDefined()
   await ui.unmount()
 })
