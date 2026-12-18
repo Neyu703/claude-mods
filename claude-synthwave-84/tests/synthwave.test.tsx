@@ -95,7 +95,7 @@ const PALETTE = {
   props: { title: 'Palette', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
 } as const
 
-test('/palette opens the pane, whose dropdown saves the pick', async ($, on) => {
+test('/palette opens the pane, whose row click saves the pick', async ($, on) => {
   const stored = new Map<string, unknown>()
   const themes = stubEngine(on, {}, stored)
   await $.session.start(START)
@@ -103,8 +103,8 @@ test('/palette opens the pane, whose dropdown saves the pick', async ($, on) => 
   expect((await $.command.run({ command: 'palette', args: '' })).text).toBe('Palette')
 
   const ui = await $.ui.mount({ ...PALETTE, surface: 'desktop' })
-  expect(await ui.find({ type: 'Select', key: 'palette' })).toBeDefined()
-  await ui.select({ key: 'palette', value: 'amber' })
+  expect(await ui.find({ type: 'Button', key: 'amber' })).toBeDefined()
+  await ui.press({ key: 'amber' })
   expect(stored.get('palette:private')).toBe('amber')
   // The window backdrop reads surface-0 and surface-1 of the theme that was just set.
   expect(themes.at(-1)?.colors?.label).toBe("Synthwave '84 · Amber")
