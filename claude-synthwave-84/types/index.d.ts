@@ -7,6 +7,6 @@ export type CallLabel = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'synthwave-84': { labels: Shaped<CallLabel[]> }
+    'synthwave-84': { labels: Shaped<CallLabel[]>; palette: Shaped<string> }
   }
 }

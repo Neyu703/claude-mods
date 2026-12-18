@@ -31,58 +31,158 @@ const BACKDROP = {
 const bubble: ThemeMessageRule = { radius: 10, padding: 14, borderWidth: 1 }
 const text = { Text: { fontSize: 15, lineHeight: 24 }, Heading: { color: 'text-accent' } } as const
 
-type Variant = 'private' | 'work'
+type Instance = 'private' | 'work'
 
-// Only the dark accents differ per variant. Work is toxic green; success moves to cyan,
-// since mint sits too close to it.
-const PURPLE_SURFACES = {
-  'surface-0': '#1d1a2b',
-  'surface-1': '#241b2f',
-  'surface-2': '#262335',
-  'surface-3': '#2a2640',
-  'text-primary': '#fdfdfd',
-  'text-secondary': '#d6d2ee',
-  'text-muted': '#9ea3cf',
-} as const
+type Hex = `#${string}`
 
-// Work swaps the purple night for dark green surfaces.
-const GREEN_SURFACES = {
-  'surface-0': '#0d1610',
-  'surface-1': '#111d14',
-  'surface-2': '#142318',
-  'surface-3': '#18291c',
-  'text-primary': '#fdfdfd',
-  'text-secondary': '#d3f0d8',
-  'text-muted': '#9fcfa8',
-} as const
+type Palette = {
+  id: string
+  label: string
+  accent: Hex
+  success: Hex
+  // gray-0 in dark mode: tints the app's own frames.
+  neonBorder: Hex
+  // Glow of the user bubble in the full style, and its quiet border in the subtle one.
+  userGlow: Hex
+  subtleBorder: Hex
+  // Dark surfaces 0 to 3, rising.
+  surfaces: readonly [Hex, Hex, Hex, Hex]
+  textSecondary: Hex
+  textMuted: Hex
+  userBg: Hex
+  assistantBg: Hex
+}
 
-const VARIANTS = {
-  private: {
-    label: "Synthwave '84",
+// Only the dark side differs per palette; light mode is shared.
+const PALETTES: readonly Palette[] = [
+  {
+    id: 'synthwave',
+    label: 'Synthwave Pink',
     accent: PINK,
     success: GREEN,
-    border: '#ff8fe0',
+    neonBorder: '#ff8fe0',
     userGlow: '#ff7edb66',
-    userEdge: '#ff7edb55',
-    surfaces: PURPLE_SURFACES,
+    subtleBorder: '#ff7edb55',
+    surfaces: ['#1d1a2b', '#241b2f', '#262335', '#2a2640'],
+    textSecondary: '#d6d2ee',
+    textMuted: '#9ea3cf',
     userBg: '#2e1f3e',
     assistantBg: '#241b2f',
   },
-  work: {
-    label: "Synthwave '84 · Arbeit",
+  // Success moves to cyan, since mint sits too close to toxic green.
+  {
+    id: 'gift',
+    label: 'Giftgrün',
     accent: '#39ff14',
     success: CYAN,
-    border: '#7dff5c',
+    neonBorder: '#7dff5c',
     userGlow: '#39ff1466',
-    userEdge: '#39ff1455',
-    surfaces: GREEN_SURFACES,
+    subtleBorder: '#39ff1455',
+    surfaces: ['#0d1610', '#111d14', '#142318', '#18291c'],
+    textSecondary: '#d3f0d8',
+    textMuted: '#9fcfa8',
     userBg: '#17301d',
     assistantBg: '#111d14',
   },
-} as const
+  {
+    id: 'ozean',
+    label: 'Ozean',
+    accent: '#00e5ff',
+    success: '#a6ff9e',
+    neonBorder: '#7df0ff',
+    userGlow: '#00e5ff66',
+    subtleBorder: '#00e5ff55',
+    surfaces: ['#08171c', '#0b2026', '#0e262e', '#112f38'],
+    textSecondary: '#cfeaf0',
+    textMuted: '#93bcc6',
+    userBg: '#10303a',
+    assistantBg: '#0b2026',
+  },
+  {
+    id: 'amber',
+    label: 'Amber',
+    accent: '#ffb000',
+    success: '#9be564',
+    neonBorder: '#ffcc4d',
+    userGlow: '#ffb00066',
+    subtleBorder: '#ffb00055',
+    surfaces: ['#1a1109', '#241810', '#2b1d12', '#352417'],
+    textSecondary: '#f3e2c8',
+    textMuted: '#c9ab86',
+    userBg: '#3a2814',
+    assistantBg: '#241810',
+  },
+  {
+    id: 'blutrot',
+    label: 'Blutrot',
+    accent: '#ff2d55',
+    success: CYAN,
+    neonBorder: '#ff6b88',
+    userGlow: '#ff2d5566',
+    subtleBorder: '#ff2d5555',
+    surfaces: ['#1a0a0e', '#241015', '#2c141a', '#371a22'],
+    textSecondary: '#f3d3d9',
+    textMuted: '#c99aa5',
+    userBg: '#3d1520',
+    assistantBg: '#241015',
+  },
+  {
+    id: 'violett-eis',
+    label: 'Violett-Eis',
+    accent: '#b69cff',
+    success: '#7cf7e0',
+    neonBorder: '#cdb9ff',
+    userGlow: '#b69cff66',
+    subtleBorder: '#b69cff55',
+    surfaces: ['#0c1020', '#121830', '#171f3a', '#1d2746'],
+    textSecondary: '#d6dcf5',
+    textMuted: '#9aa6d6',
+    userBg: '#1e2a52',
+    assistantBg: '#121830',
+  },
+  {
+    id: 'cyber-gelb',
+    label: 'Cyber-Gelb',
+    accent: '#f5ff3a',
+    success: CYAN,
+    neonBorder: '#f9ff80',
+    userGlow: '#f5ff3a66',
+    subtleBorder: '#f5ff3a55',
+    surfaces: ['#0e0f08', '#15160c', '#1b1d10', '#232614'],
+    textSecondary: '#e6e8c4',
+    textMuted: '#b0b38a',
+    userBg: '#26280f',
+    assistantBg: '#15160c',
+  },
+  {
+    id: 'plasma',
+    label: 'Plasma-Magenta',
+    accent: '#ff00e6',
+    success: CYAN,
+    neonBorder: '#ff66f0',
+    userGlow: '#ff00e666',
+    subtleBorder: '#ff00e655',
+    surfaces: ['#1a0a1e', '#240f2a', '#2c1334', '#38193f'],
+    textSecondary: '#f3d3f0',
+    textMuted: '#c99ac5',
+    userBg: '#3d1546',
+    assistantBg: '#240f2a',
+  },
+]
 
-function makeLook(variant: Variant) {
-  const { label, accent, success, border, userGlow, userEdge, surfaces, userBg, assistantBg } = VARIANTS[variant]
+const DEFAULT_PALETTE: Readonly<Record<Instance, string>> = { private: 'synthwave', work: 'gift' }
+
+function findPalette(id: unknown): Palette | undefined {
+  return PALETTES.find(palette => palette.id === id)
+}
+
+function defaultPalette(instance: Instance): Palette {
+  return findPalette(DEFAULT_PALETTE[instance]) ?? PALETTES[0]
+}
+
+function makeLook(palette: Palette) {
+  const { accent, success, neonBorder, userGlow, subtleBorder, surfaces, textSecondary, textMuted, userBg, assistantBg } = palette
+  const label = palette.id === 'synthwave' ? "Synthwave '84" : `Synthwave '84 · ${palette.label}`
 
   // Dark is the neon night; light is a muted slate dusk with teal accents, easy on the eyes.
   const { theme: baseTheme, problems } = makeColors({
@@ -107,7 +207,15 @@ function makeLook(variant: Variant) {
     },
     dark: {
       gray: {
-        anchors: surfaces,
+        anchors: {
+          'surface-0': surfaces[0],
+          'surface-1': surfaces[1],
+          'surface-2': surfaces[2],
+          'surface-3': surfaces[3],
+          'text-primary': '#fdfdfd',
+          'text-secondary': textSecondary,
+          'text-muted': textMuted,
+        },
       },
       // Tuned brighter than the code palette so diff lines read clearly on the purple surfaces.
       git: { added: '#4ef0a0', removed: '#ff6b78', modified: YELLOW, merged: '#ff8fe0', closed: '#ff8a7e', conflicting: '#ff9a5c', draft: '#b4b9e3' },
@@ -123,7 +231,7 @@ function makeLook(variant: Variant) {
       ...baseTheme.inputs,
       dark: {
         ...baseTheme.inputs.dark,
-        'gray-0': border,
+        'gray-0': neonBorder,
         'bg-user-message': userBg,
         'text-user-message': '#fdfdfd',
         'bg-assistant-message': assistantBg,
@@ -173,7 +281,7 @@ function makeLook(variant: Variant) {
   // Subtle: same palette, no glow, quiet borders.
   const SUBTLE_STYLE: ThemeStyle = {
     ...text,
-    UserMessage: { ...bubble, color: 'text-user-message', backgroundColor: 'bg-user-message', borderColor: userEdge, shadow: 'none' },
+    UserMessage: { ...bubble, color: 'text-user-message', backgroundColor: 'bg-user-message', borderColor: subtleBorder, shadow: 'none' },
     AssistantMessage: { ...bubble, color: 'text-assistant-message', backgroundColor: 'bg-assistant-message', borderColor: '#36f9f633', shadow: 'none' },
     ToolUse: {
       color: 'text-pro',
@@ -191,7 +299,20 @@ function makeLook(variant: Variant) {
   return { theme, problems, styles: { full: FULL_STYLE, subtle: SUBTLE_STYLE } }
 }
 
-const LOOKS = { private: makeLook('private'), work: makeLook('work') } as const
+const looks = new Map<string, ReturnType<typeof makeLook>>()
+
+// Built on first use, once per palette.
+function lookOf(palette: Palette): ReturnType<typeof makeLook> {
+  const known = looks.get(palette.id)
+
+  if (known !== undefined) {
+    return known
+  }
+  const made = makeLook(palette)
+  looks.set(palette.id, made)
+
+  return made
+}
 
 // Notification chimes only: when Claude is done, needs an answer, or failed.
 // No ambience and no per-tool ticks. The desktop app plays them once the title-bar speaker is on.
@@ -236,33 +357,43 @@ function parseMode(value: unknown): Mode | undefined {
   return MODES.find(mode => mode === word) ?? MODE_ALIASES[word]
 }
 
-function lookFor(variant: Variant, mode: 'full' | 'subtle'): ThemeSetArgs {
-  const { theme, styles } = LOOKS[variant]
+function lookFor(palette: Palette, mode: 'full' | 'subtle'): ThemeSetArgs {
+  const { theme, styles } = lookOf(palette)
 
   return { colors: theme, ...BACKDROP, style: styles[mode], sound: SOUND }
 }
 
 // The work instance runs with CLAUDE_CONFIG_DIR ending in .claude-work.
-async function detectVariant($: EngineInterface): Promise<Variant> {
+async function detectInstance($: EngineInterface): Promise<Instance> {
   const configDir = await $.env.get('CLAUDE_CONFIG_DIR')
 
   return configDir !== undefined && /\.claude-work[\\/]?$/.test(configDir.trim()) ? 'work' : 'private'
 }
 
-// Set once in session.start; /synthwave reuses it.
-let activeVariant: Variant = 'private'
+// Set once in session.start; /synthwave and the Farbe pane reuse it.
+let activeInstance: Instance = 'private'
+
+// One key per instance, so a pick in one never changes the other.
+function paletteKey(instance: Instance): string {
+  return `palette:${instance}`
+}
+
+// A stored id this version does not know falls back to the instance's default.
+async function readPalette($: EngineInterface, instance: Instance): Promise<Palette> {
+  return findPalette(await $.store.get(paletteKey(instance))) ?? defaultPalette(instance)
+}
 
 // Sets the look, dropping sound and then style if this build refuses them.
-async function applyMode($: EngineInterface, variant: Variant, mode: Mode): Promise<void> {
+async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Promise<void> {
   if (mode === 'off') {
     await $.theme.clear()
 
     return
   }
 
-  const full = lookFor(variant, mode)
+  const full = lookFor(palette, mode)
   const { sound: _sound, ...withoutSound } = full
-  const attempts: readonly ThemeSetArgs[] = [full, withoutSound, { colors: LOOKS[variant].theme, ...BACKDROP }]
+  const attempts: readonly ThemeSetArgs[] = [full, withoutSound, { colors: lookOf(palette).theme, ...BACKDROP }]
 
   for (const look of attempts) {
     try {
@@ -273,6 +404,21 @@ async function applyMode($: EngineInterface, variant: Variant, mode: Mode): Prom
       $.ui.log(String(error))
     }
   }
+}
+
+// What the Farbe pane draws from; the atom redraws it on every change.
+const paletteChoice = atom({ plugin: 'synthwave-84', key: 'palette' } as const, 'synthwave', { shape: 'palette-1' })
+const PANE = 'farbe'
+
+// Saves the pick for this instance only and applies it in the current mode.
+async function choosePalette($: EngineInterface, palette: Palette): Promise<void> {
+  await $.store.set(paletteKey(activeInstance), palette.id)
+  await update($, paletteChoice, () => palette.id)
+  await applyMode($, palette, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
+}
+
+function paletteList(): string {
+  return PALETTES.map(palette => palette.id).join(', ')
 }
 
 // What each tool call did, by call id, for the context menu.
@@ -303,8 +449,9 @@ function labelFor(input: object): string {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    activeVariant = await detectVariant($)
-    const { problems } = LOOKS[activeVariant]
+    activeInstance = await detectInstance($)
+    const palette = await readPalette($, activeInstance)
+    const { problems } = lookOf(palette)
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
 
     if (unpainted !== undefined) {
@@ -313,10 +460,12 @@ export const register: Register = on => {
 
     await $.command.register({
       name: 'synthwave',
-      description: 'Synthwave look: full, subtle or off (no argument cycles)',
-      argumentHint: 'full | subtle | off',
+      description: 'Synthwave look: full, subtle or off (no argument cycles), or palette <id>',
+      argumentHint: 'full | subtle | off | palette <id>',
     })
-    await applyMode($, activeVariant, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
+    await $.command.register({ name: 'farbe', description: 'Pick the color palette for this instance' })
+    await update($, paletteChoice, () => palette.id)
+    await applyMode($, palette, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
     // Clears the entry earlier versions left; the engine keeps it across reloads.
     $.ui.status(undefined)
 
@@ -326,6 +475,19 @@ export const register: Register = on => {
   on('command.run', { command: 'synthwave' }, async ($, e) => {
     const current = parseMode(await $.store.get(MODE_KEY)) ?? 'full'
     const argument = e.args.trim()
+    const [keyword, paletteId] = argument.split(/\s+/)
+
+    if (keyword?.toLowerCase() === 'palette') {
+      const palette = findPalette(paletteId?.toLowerCase())
+
+      if (palette === undefined) {
+        return { text: `Unknown palette: "${paletteId ?? ''}". Allowed: ${paletteList()}.`, isTextDisplayOnly: true }
+      }
+      await choosePalette($, palette)
+
+      return { text: `Palette: ${palette.label}`, isTextDisplayOnly: true }
+    }
+
     const requested = argument === '' ? MODES[(MODES.indexOf(current) + 1) % MODES.length] : parseMode(argument)
 
     if (requested === undefined) {
@@ -333,9 +495,66 @@ export const register: Register = on => {
     }
 
     await $.store.set(MODE_KEY, requested)
-    await applyMode($, activeVariant, requested)
+    await applyMode($, await readPalette($, activeInstance), requested)
 
     return { text: `Synthwave: ${requested}`, isTextDisplayOnly: true }
+  })
+
+  on('command.run', { command: 'farbe' }, async $ => {
+    await $.ui.open({ id: PANE, title: 'Farbe' })
+
+    return { text: 'Farbe', isTextDisplayOnly: true }
+  })
+
+  // The picker: a dropdown and a swatch preview; the terminal gets a list.
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    const { Box, Select, Text } = $.ui.resolve(e)
+    const current = findPalette(await read($, paletteChoice)) ?? defaultPalette(activeInstance)
+    const scope = activeInstance === 'work' ? 'Arbeit' : 'Privat'
+    const note = <Text dimColor>Gilt nur für diese Instanz ({scope}).</Text>
+
+    if (e.surface === 'terminal') {
+      return (
+        <Box flexDirection="column">
+          {PALETTES.map(palette => (
+            <Text bold={palette.id === current.id}>
+              {palette.id === current.id ? '› ' : '  '}
+              {palette.id} · {palette.label}
+            </Text>
+          ))}
+          <Text dimColor>Wählen mit /synthwave palette &lt;id&gt;</Text>
+          {note}
+        </Box>
+      )
+    }
+
+    return (
+      <Box flexDirection="column" gap={1}>
+        <Select
+          key="palette"
+          label="Palette"
+          options={PALETTES.map(palette => ({ value: palette.id, label: palette.label }))}
+          value={current.id}
+          onSelect={id => {
+            const picked = findPalette(id)
+
+            if (picked !== undefined) {
+              void choosePalette($, picked)
+            }
+          }}
+        />
+        <Box gap={1}>
+          <Box width={8} height={1} backgroundColor={current.accent} />
+          <Box width={8} height={1} backgroundColor={current.success} />
+          <Box width={8} height={1} backgroundColor={current.surfaces[1]} />
+          <Box width={8} height={1} backgroundColor={current.surfaces[3]} />
+        </Box>
+        <Text dimColor>
+          Akzent {current.accent} · Fläche {current.surfaces[1]}
+        </Text>
+        {note}
+      </Box>
+    )
   })
 
   // Remembers each call's command or path.
