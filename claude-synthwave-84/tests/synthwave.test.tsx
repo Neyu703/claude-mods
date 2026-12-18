@@ -47,5 +47,6 @@ test('work instance gets the green theme', async ($, on) => {
 
   expect(themes[0]?.colors?.label).toBe("Synthwave '84 · Arbeit")
   expect(themes[0]?.colors?.inputs?.dark?.['gray-0']).toBe('#7dff5c')
+  expect(themes[0]?.colors?.inputs?.dark?.['gray-850']).toBe('#111d14')
   expect(themes[0]?.colors?.inputs?.dark?.['role-accent-fill']).not.toBe(themes[0]?.colors?.inputs?.dark?.['role-success-fill'])
 })

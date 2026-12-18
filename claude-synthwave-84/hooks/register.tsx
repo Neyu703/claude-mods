@@ -35,13 +35,54 @@ type Variant = 'private' | 'work'
 
 // Only the dark accents differ per variant. Work is toxic green; success moves to cyan,
 // since mint sits too close to it.
+const PURPLE_SURFACES = {
+  'surface-0': '#1d1a2b',
+  'surface-1': '#241b2f',
+  'surface-2': '#262335',
+  'surface-3': '#2a2640',
+  'text-primary': '#fdfdfd',
+  'text-secondary': '#d6d2ee',
+  'text-muted': '#9ea3cf',
+} as const
+
+// Work swaps the purple night for dark green surfaces.
+const GREEN_SURFACES = {
+  'surface-0': '#0d1610',
+  'surface-1': '#111d14',
+  'surface-2': '#142318',
+  'surface-3': '#18291c',
+  'text-primary': '#fdfdfd',
+  'text-secondary': '#d3f0d8',
+  'text-muted': '#9fcfa8',
+} as const
+
 const VARIANTS = {
-  private: { label: "Synthwave '84", accent: PINK, success: GREEN, border: '#ff8fe0', userGlow: '#ff7edb66', userEdge: '#ff7edb55' },
-  work: { label: "Synthwave '84 · Arbeit", accent: '#39ff14', success: CYAN, border: '#7dff5c', userGlow: '#39ff1466', userEdge: '#39ff1455' },
+  private: {
+    label: "Synthwave '84",
+    accent: PINK,
+    success: GREEN,
+    border: '#ff8fe0',
+    userGlow: '#ff7edb66',
+    userEdge: '#ff7edb55',
+    surfaces: PURPLE_SURFACES,
+    userBg: '#2e1f3e',
+    assistantBg: '#241b2f',
+  },
+  work: {
+    label: "Synthwave '84 · Arbeit",
+    accent: '#39ff14',
+    success: CYAN,
+    border: '#7dff5c',
+    userGlow: '#39ff1466',
+    userEdge: '#39ff1455',
+    surfaces: GREEN_SURFACES,
+    userBg: '#17301d',
+    assistantBg: '#111d14',
+  },
 } as const
 
 function makeLook(variant: Variant) {
-  const { label, accent, success, border, userGlow, userEdge } = VARIANTS[variant]
+  const { label, accent, success, border, userGlow, userEdge, surfaces, userBg, assistantBg } = VARIANTS[variant]
 
   // Dark is the neon night; light is a muted slate dusk with teal accents, easy on the eyes.
   const { theme: baseTheme, problems } = makeColors({
@@ -66,15 +107,7 @@ function makeLook(variant: Variant) {
     },
     dark: {
       gray: {
-        anchors: {
-          'surface-0': '#1d1a2b',
-          'surface-1': '#241b2f',
-          'surface-2': '#262335',
-          'surface-3': '#2a2640',
-          'text-primary': '#fdfdfd',
-          'text-secondary': '#d6d2ee',
-          'text-muted': '#9ea3cf',
-        },
+        anchors: surfaces,
       },
       // Tuned brighter than the code palette so diff lines read clearly on the purple surfaces.
       git: { added: '#4ef0a0', removed: '#ff6b78', modified: YELLOW, merged: '#ff8fe0', closed: '#ff8a7e', conflicting: '#ff9a5c', draft: '#b4b9e3' },
@@ -91,9 +124,9 @@ function makeLook(variant: Variant) {
       dark: {
         ...baseTheme.inputs.dark,
         'gray-0': border,
-        'bg-user-message': '#2e1f3e',
+        'bg-user-message': userBg,
         'text-user-message': '#fdfdfd',
-        'bg-assistant-message': '#241b2f',
+        'bg-assistant-message': assistantBg,
         'text-assistant-message': '#fdfdfd',
       },
       light: {

@@ -9,7 +9,7 @@ A Claude Code mod with a synthwave look: neon pink and cyan on a purple night, w
 - Notification chimes when Claude is done, needs an answer, or failed (turn on the speaker in the title bar)
 - `/synthwave full | subtle | off`: full neon, subtle (no glow), or off; remembered across sessions
 
-**Work instance:** when `CLAUDE_CONFIG_DIR` ends in `.claude-work`, the mod switches to a toxic green accent (`#39ff14`) in dark mode, with cyan for success, and names the theme "Synthwave '84 · Arbeit". Every other setup keeps the pink palette. Light mode is the same in both.
+**Work instance:** when `CLAUDE_CONFIG_DIR` ends in `.claude-work`, the mod switches to a toxic green accent (`#39ff14`) and dark green surfaces in dark mode, with cyan for success, and names the theme "Synthwave '84 · Arbeit". Every other setup keeps the pink palette. Light mode is the same in both.
 
 ## Install
 
