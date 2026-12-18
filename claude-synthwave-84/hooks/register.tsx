@@ -567,9 +567,9 @@ export const register: Register = on => {
     return { text: 'Palette', isTextDisplayOnly: true }
   })
 
-  // The picker: a dropdown and a swatch preview; the terminal gets a list.
+  // The picker: one clickable row per palette with its swatches; the terminal gets a list.
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Select, Text } = $.ui.resolve(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
     const current = findPalette(await read($, paletteChoice)) ?? defaultPalette(activeInstance)
     const scope = activeInstance === 'work' ? 'Arbeit' : 'Privat'
     const note = <Text dimColor>Gilt nur für diese Instanz ({scope}).</Text>
@@ -591,31 +591,32 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="column" gap={1}>
-        <Select
-          key="palette"
-          label="Palette"
-          options={PALETTES.map(palette => ({ value: palette.id, label: palette.label }))}
-          value={current.id}
-          onSelect={id => {
-            const picked = findPalette(id)
-
-            if (picked !== undefined) {
-              void choosePalette($, picked)
-            }
-          }}
-        />
+        <Text dimColor>Hintergrund · Blase · Akzent, dunkel und hell</Text>
         <Box flexDirection="column">
-          <Text dimColor>Hintergrund · Blase · Akzent, dunkel und hell</Text>
-          {PALETTES.map(palette => (
-            <Box key={palette.id} gap={1}>
-              <Text bold={palette.id === current.id}>{(palette.id === current.id ? '› ' : '  ') + palette.label.padEnd(15)}</Text>
-              {[palette.surfaces[0], palette.userBg, palette.accent, palette.light.surfaces[0], palette.light.userBg, palette.light.accent].map(
-                (color, index) => (
-                  <Box key={String(index)} width={index === 3 ? 6 : 4} height={1} backgroundColor={color} marginLeft={index === 3 ? 1 : 0} />
-                ),
-              )}
-            </Box>
-          ))}
+          {PALETTES.map(palette => {
+            const isCurrent = palette.id === current.id
+            const swatches = [palette.surfaces[0], palette.userBg, palette.accent, palette.light.surfaces[0], palette.light.userBg, palette.light.accent]
+
+            // One click on the whole row picks it; the keyed Box carries the hover and the selected fill.
+            return (
+              <Box
+                key={`row-${palette.id}`}
+                width="100%"
+                paddingX={1}
+                backgroundColor={isCurrent ? 'surface-3' : undefined}
+                hover={{ backgroundColor: 'surface-2' }}
+              >
+                <Button key={palette.id} label={palette.label} onPress={() => choosePalette($, palette)}>
+                  <Box gap={1}>
+                    <Text bold={isCurrent}>{(isCurrent ? '› ' : '  ') + palette.label.padEnd(15)}</Text>
+                    {swatches.map((color, index) => (
+                      <Box key={String(index)} width={index === 3 ? 6 : 4} height={1} backgroundColor={color} marginLeft={index === 3 ? 1 : 0} />
+                    ))}
+                  </Box>
+                </Button>
+              </Box>
+            )
+          })}
         </Box>
         {note}
       </Box>

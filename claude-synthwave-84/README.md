@@ -13,7 +13,7 @@ A Claude Code mod with a synthwave look: neon pink and cyan on a purple night, w
 
 Dark mode comes in eight palettes: Synthwave Pink, Giftgrün (toxic green), Ozean, Amber, Blutrot, Violett-Eis, Cyber-Gelb and Plasma-Magenta. Light mode gets its own tinted surfaces and a darker accent per palette; Synthwave Pink keeps its slate light look.
 
-- `/palette` opens a pane with a dropdown and swatches (background, bubble, accent; dark and light) for every palette. On the terminal it lists the palettes instead.
+- `/palette` opens a pane with one clickable row per palette, each with swatches (background, bubble, accent; dark and light); one click picks it. On the terminal it lists the palettes instead.
 - `/synthwave palette <id>` sets one directly (`synthwave`, `gift`, `ozean`, `amber`, `blutrot`, `violett-eis`, `cyber-gelb`, `plasma`).
 - The pick is stored per instance and does not change the other one. The work instance is detected by `CLAUDE_CONFIG_DIR` ending in `.claude-work`; it defaults to Giftgrün with dark green surfaces, every other setup to Synthwave Pink. An unknown stored value falls back to that default.
 
