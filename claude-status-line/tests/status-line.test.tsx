@@ -77,3 +77,53 @@ test('a narrow window keeps only the percentages and the cost', async ($, on) =>
   expect(await ui.find({ type: 'Text', text: /▰|↻|⏸/ })).toBe(undefined)
   await ui.unmount()
 })
+
+async function mountWithConfigDirectory(configDirectory: string | undefined, $: any, on: any) {
+  on('command.register', () => ({ value: { command: 'limit' } }))
+  on('session.usage', () => ({ value: { rateLimits: [], context: { window: 200_000 } } }))
+  on('env.get', (_: unknown, e: { name: string }) => ({ value: e.name === 'CLAUDE_CONFIG_DIR' ? configDirectory : undefined }))
+  on('fs.read', () => ({ deny: 'offline' }))
+  on('clock.every', () => ({ value: undefined }))
+  on('ui.status', () => ({ value: undefined }))
+  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  return $.ui.mount({ plugin: 'status-line', component: 'AbovePrompt', requestId: 'above', surface: 'desktop', props: { hasSurvey: false, bodyColumns: 140 } })
+}
+
+test('the work instance is marked [A]', async ($, on) => {
+  const ui = await mountWithConfigDirectory('C:\\Users\\h.nguyen\\.claude-work', $, on)
+
+  expect((await ui.find({ type: 'Text', text: /^\[/ }))?.text).toBe('[A]')
+  await ui.unmount()
+})
+
+test('the private instance is marked [P] when the config directory is .claude or unset', async ($, on) => {
+  const ui = await mountWithConfigDirectory('C:\\Users\\h.nguyen\\.claude', $, on)
+
+  expect((await ui.find({ type: 'Text', text: /^\[/ }))?.text).toBe('[P]')
+  await ui.unmount()
+})
+
+test('without CLAUDE_CONFIG_DIR the instance is [P]', async ($, on) => {
+  const ui = await mountWithConfigDirectory(undefined, $, on)
+
+  expect((await ui.find({ type: 'Text', text: /^\[/ }))?.text).toBe('[P]')
+  await ui.unmount()
+})
+
+test('the /limit text starts with the instance tag', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'limit' } }))
+  on('session.usage', () => ({ value: { rateLimits: [], context: { window: 200_000 } } }))
+  on('env.get', (_: unknown, e: { name: string }) => ({ value: e.name === 'CLAUDE_CONFIG_DIR' ? '/home/me/.claude-work/' : undefined }))
+  on('fs.read', () => ({ deny: 'offline' }))
+  on('clock.every', () => ({ value: undefined }))
+  on('ui.status', () => ({ value: undefined }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const result = await $.command.run({ command: 'limit' })
+
+  expect(JSON.stringify(result)).toMatch(/\[A\] /)
+})

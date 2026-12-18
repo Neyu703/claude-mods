@@ -6,6 +6,7 @@ export type Gauge =
   | { state: 'running'; percent: number; elapsedPercent: number; minutesLeft: number; chillMinutes: number }
 
 export type StatusView = {
+  instance: 'P' | 'A'
   limit: Gauge
   week: Gauge
   contextTokens: number | undefined
