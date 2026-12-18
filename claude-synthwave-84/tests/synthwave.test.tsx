@@ -1,5 +1,5 @@
 import type { ThemeSetArgs } from 'claude-code'
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 const WORK_DIR = 'C:\\Users\\h.nguyen\\.claude-work'
 
@@ -121,4 +121,23 @@ test('the terminal pane lists the palettes and names the command', async ($, on)
   const ui = await $.ui.mount({ ...PALETTE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /\/synthwave palette/ })).toBeDefined()
   await ui.unmount()
+})
+
+test('a session follows a palette another session stored', async ($, on) => {
+  const stored = new Map<string, unknown>()
+  const themes = stubEngine(on, {}, stored)
+  const clock = mock.clock(on)
+  await $.session.start(START)
+  const applied = themes.length
+
+  await clock.advance(4000)
+  expect(themes.length).toBe(applied)
+
+  stored.set('palette:private', 'amber')
+  await clock.advance(2000)
+  expect(themes.length).toBe(applied + 1)
+  expect(themes.at(-1)?.colors?.label).toBe("Synthwave '84 · Amber")
+
+  await clock.advance(4000)
+  expect(themes.length).toBe(applied + 1)
 })

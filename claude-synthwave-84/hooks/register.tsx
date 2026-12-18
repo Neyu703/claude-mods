@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, ThemeMessageRule, ThemeSetArgs, ThemeSound, ThemeStyle } from 'claude-code'
+import type { EngineInterface, Register, ThemeMessageRule, ThemeSetArgs, ThemeSound, ThemeStyle, Timer } from 'claude-code'
 
 import type { CallLabel } from '../types'
 import { makeColors } from './make-colors.js'
@@ -403,8 +403,15 @@ async function readPalette($: EngineInterface, instance: Instance): Promise<Pale
   return findPalette(await $.store.get(paletteKey(instance))) ?? defaultPalette(instance)
 }
 
+// What this session last applied, so the sync below skips its own changes.
+let appliedPaletteId: string | undefined
+let appliedMode: Mode | undefined
+
 // Sets the look, dropping sound and then style if this build refuses them.
 async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Promise<void> {
+  appliedPaletteId = palette.id
+  appliedMode = mode
+
   if (mode === 'off') {
     await $.theme.clear()
 
@@ -435,6 +442,39 @@ async function choosePalette($: EngineInterface, palette: Palette): Promise<void
   await $.store.set(paletteKey(activeInstance), palette.id)
   await update($, paletteChoice, () => palette.id)
   await applyMode($, palette, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
+}
+
+// $.theme.set reaches only the session that calls it, so each session follows the stored
+// choice of its instance: another session's pick shows up here within one period.
+const SYNC_MS = 2000
+let syncTimer: Timer | undefined
+let isSyncing = false
+
+async function syncLook($: EngineInterface): Promise<void> {
+  const palette = await readPalette($, activeInstance)
+  const mode = parseMode(await $.store.get(MODE_KEY)) ?? 'full'
+
+  if (palette.id === appliedPaletteId && mode === appliedMode) {
+    return
+  }
+  await update($, paletteChoice, () => palette.id)
+  await applyMode($, palette, mode)
+}
+
+// Restarts on a reload, so there is one timer per load.
+function startSync($: EngineInterface): void {
+  syncTimer?.cancel()
+  syncTimer = $.clock.every(SYNC_MS, () => {
+    if (isSyncing) {
+      return
+    }
+    isSyncing = true
+    void syncLook($)
+      .catch(error => $.ui.log(String(error)))
+      .finally(() => {
+        isSyncing = false
+      })
+  })
 }
 
 function paletteList(): string {
@@ -486,6 +526,7 @@ export const register: Register = on => {
     await $.command.register({ name: 'palette', description: 'Pick the color palette for this instance' })
     await update($, paletteChoice, () => palette.id)
     await applyMode($, palette, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
+    startSync($)
     // Clears the entry earlier versions left; the engine keeps it across reloads.
     $.ui.status(undefined)
 
