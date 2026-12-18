@@ -1,7 +1,7 @@
 {
   "name": "status-line",
-  "version": "0.7.0",
-  "description": "Status line with the 5h and weekly limits, session cost (EUR), tokens and live context fill, shown above the message box.",
+  "version": "0.8.0",
+  "description": "Status line with the 5h and weekly limits, session cost (EUR), tokens and live context fill, shown above the message box, prefixed with [A] (work) or [P] (private) for the instance.",
   "types": "./types/index.d.ts",
   "userConfig": {
     "usdToEur": {

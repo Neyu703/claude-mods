@@ -30,8 +30,14 @@ let sessionCostUsd: number | undefined
 let usdToEur = 0.86
 let contextUsage: SessionContextUsage | undefined
 let compactThreshold: number | undefined
+// 'A' for the work instance (config directory ending in .claude-work), 'P' for the private one.
+let instance: 'P' | 'A' = 'P'
 
-const statusView = atom({ plugin: 'status-line', key: 'view' } as const, null, { shape: 'view-2' })
+const statusView = atom({ plugin: 'status-line', key: 'view' } as const, null, { shape: 'view-3' })
+
+function detectInstance(configDirectory: string | undefined): 'P' | 'A' {
+  return /[\\/]\.claude-work[\\/]*$/i.test(configDirectory ?? '') ? 'A' : 'P'
+}
 
 function readLimits(rateLimits: readonly SessionRateLimit[]): void {
   for (const kind of LIMIT_KINDS) {
@@ -151,6 +157,7 @@ function addUsage(usage: ModelUsage): void {
 // Context fill is measured against the point where auto-compact runs (the window if it is off).
 function readView(): StatusView {
   return {
+    instance,
     limit: readGauge('five_hour'),
     week: readGauge('seven_day'),
     contextTokens: contextUsage?.tokens,
@@ -177,7 +184,7 @@ function formatContext(view: StatusView): string {
 function formatStatus(view: StatusView): string {
   const week: string[] = view.week.state === 'unknown' ? [] : [`7d ${formatLimit(view.week)}`]
 
-  return [formatLimit(view.limit), ...week, view.costText, `${formatTokens(view.sessionTokens)} Tok`, `Ctx ${formatContext(view)}`].join(' · ')
+  return [`[${view.instance}]`, formatLimit(view.limit), ...week, view.costText, `${formatTokens(view.sessionTokens)} Tok`, `Ctx ${formatContext(view)}`].join(' · ')
 }
 
 // Filled and hollow segments: they stay apart in the app's proportional font, unlike line characters.
@@ -197,6 +204,10 @@ function limitColor(gauge: Gauge): string {
   }
 
   return gauge.state === 'running' && gauge.chillMinutes > 0 ? YELLOW : CYAN
+}
+
+function instanceColor(view: StatusView): string {
+  return view.instance === 'A' ? YELLOW : PINK
 }
 
 function contextColor(percent: number): string {
@@ -271,6 +282,7 @@ export const register: Register = (on, options) => {
     return (
       <Box width="100%" justifyContent="space-between" flexWrap="wrap" columnGap={2}>
         <Box columnGap={isMedium ? 4 : 2} flexWrap="wrap">
+          <Text bold color={instanceColor(view)}>[{view.instance}]</Text>
           {limit('5h', view.limit, isMedium)}
           {view.week.state !== 'unknown' && limit('7d', view.week, isWide)}
           <Box gap={1}>
@@ -288,6 +300,7 @@ export const register: Register = (on, options) => {
   })
 
   on('session.start', async ($, e, next) => {
+    instance = detectInstance(await $.env.get('CLAUDE_CONFIG_DIR'))
     await $.command.register({ name: 'limit', description: 'Show the status line values as text' })
     const usage = await $.session.usage()
     readLimits(usage.rateLimits)
