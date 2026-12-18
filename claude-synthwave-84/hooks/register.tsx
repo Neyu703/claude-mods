@@ -11,70 +11,6 @@ const YELLOW = '#fede5d'
 const GREEN = '#72f1b8'
 const RED = '#fe4450'
 
-// Dark is the neon night; light is a muted slate dusk with teal accents, easy on the eyes.
-const { theme: baseTheme, problems } = makeColors({
-  label: "Synthwave '84",
-  contrast: 'more',
-  codeTheme: { dark: 'synthwave-84', light: 'github-light' },
-  roles: { accent: PINK, danger: RED, success: GREEN, warning: YELLOW, pro: CYAN },
-  light: {
-    roles: { accent: '#0e7c8c', pro: '#6a3fb0', success: '#1a8a4a', warning: '#a87400', danger: '#c0283f' },
-    gray: {
-      anchors: {
-        'surface-0': '#d6d3df',
-        'surface-1': '#dddae5',
-        'surface-2': '#e3e1ea',
-        'surface-3': '#e3e1ea',
-        'text-primary': '#15121d',
-        'text-secondary': '#2f2a3c',
-        'text-muted': '#46405a',
-      },
-    },
-    git: { added: '#14683a', removed: '#9e1c35', modified: '#6e4a00', merged: '#7d2a8f', closed: '#963d18', conflicting: '#8a3700', draft: '#434870' },
-  },
-  dark: {
-    gray: {
-      anchors: {
-        'surface-0': '#1d1a2b',
-        'surface-1': '#241b2f',
-        'surface-2': '#262335',
-        'surface-3': '#2a2640',
-        'text-primary': '#fdfdfd',
-        'text-secondary': '#d6d2ee',
-        'text-muted': '#9ea3cf',
-      },
-    },
-    // Tuned brighter than the code palette so diff lines read clearly on the purple surfaces.
-    git: { added: '#4ef0a0', removed: '#ff6b78', modified: YELLOW, merged: '#ff8fe0', closed: '#ff8a7e', conflicting: '#ff9a5c', draft: '#b4b9e3' },
-  },
-})
-
-// In dark mode every app border is a faint wash of gray-0, near white by default.
-// Tinting it neon pink turns the app's own frames (code blocks, tool groups) pink.
-// The four message colors follow the mode, so the bubbles work in light and dark.
-const NEON_BORDER = '#ff8fe0'
-const theme: typeof baseTheme = {
-  ...baseTheme,
-  inputs: {
-    ...baseTheme.inputs,
-    dark: {
-      ...baseTheme.inputs.dark,
-      'gray-0': NEON_BORDER,
-      'bg-user-message': '#2e1f3e',
-      'text-user-message': '#fdfdfd',
-      'bg-assistant-message': '#241b2f',
-      'text-assistant-message': '#fdfdfd',
-    },
-    light: {
-      ...baseTheme.inputs.light,
-      'bg-user-message': '#cfcbe0',
-      'text-user-message': '#15121d',
-      'bg-assistant-message': '#e8e6ee',
-      'text-assistant-message': '#15121d',
-    },
-  },
-}
-
 // A still gradient in palette names, so it follows light and dark. The accent glow sits
 // in the upper third; from the middle down it is surface-1, the color of the message
 // bar and of question and permission panels, so those meet it seamlessly.
@@ -95,54 +31,134 @@ const BACKDROP = {
 const bubble: ThemeMessageRule = { radius: 10, padding: 14, borderWidth: 1 }
 const text = { Text: { fontSize: 15, lineHeight: 24 }, Heading: { color: 'text-accent' } } as const
 
-// Full: neon borders with glow.
-const FULL_STYLE: ThemeStyle = {
-  ...text,
-  UserMessage: {
-    ...bubble,
-    color: 'text-user-message',
-    backgroundColor: 'bg-user-message',
-    borderColor: PINK,
-    shadow: { x: 0, y: 0, blur: 14, color: '#ff7edb66' },
-  },
-  AssistantMessage: {
-    ...bubble,
-    color: 'text-assistant-message',
-    backgroundColor: 'bg-assistant-message',
-    borderColor: '#36f9f655',
-    shadow: { x: 0, y: 0, blur: 12, color: '#36f9f633' },
-  },
-  // Each tool call as its own card, so commands stand apart from the prose.
-  ToolUse: {
-    color: 'text-pro',
-    fontFamily: ['code'],
-    backgroundColor: 'surface-0',
-    borderColor: CYAN,
-    borderWidth: 1,
-    radius: 8,
-    paddingX: 12,
-    paddingY: 8,
-    shadow: { x: 0, y: 0, blur: 10, color: '#36f9f655' },
-  },
+type Variant = 'private' | 'work'
+
+// Only the dark accents differ per variant. Work is toxic green; success moves to cyan,
+// since mint sits too close to it.
+const VARIANTS = {
+  private: { label: "Synthwave '84", accent: PINK, success: GREEN, border: '#ff8fe0', userGlow: '#ff7edb66', userEdge: '#ff7edb55' },
+  work: { label: "Synthwave '84 · Arbeit", accent: '#39ff14', success: CYAN, border: '#7dff5c', userGlow: '#39ff1466', userEdge: '#39ff1455' },
+} as const
+
+function makeLook(variant: Variant) {
+  const { label, accent, success, border, userGlow, userEdge } = VARIANTS[variant]
+
+  // Dark is the neon night; light is a muted slate dusk with teal accents, easy on the eyes.
+  const { theme: baseTheme, problems } = makeColors({
+    label,
+    contrast: 'more',
+    codeTheme: { dark: 'synthwave-84', light: 'github-light' },
+    roles: { accent, danger: RED, success, warning: YELLOW, pro: CYAN },
+    light: {
+      roles: { accent: '#0e7c8c', pro: '#6a3fb0', success: '#1a8a4a', warning: '#a87400', danger: '#c0283f' },
+      gray: {
+        anchors: {
+          'surface-0': '#d6d3df',
+          'surface-1': '#dddae5',
+          'surface-2': '#e3e1ea',
+          'surface-3': '#e3e1ea',
+          'text-primary': '#15121d',
+          'text-secondary': '#2f2a3c',
+          'text-muted': '#46405a',
+        },
+      },
+      git: { added: '#14683a', removed: '#9e1c35', modified: '#6e4a00', merged: '#7d2a8f', closed: '#963d18', conflicting: '#8a3700', draft: '#434870' },
+    },
+    dark: {
+      gray: {
+        anchors: {
+          'surface-0': '#1d1a2b',
+          'surface-1': '#241b2f',
+          'surface-2': '#262335',
+          'surface-3': '#2a2640',
+          'text-primary': '#fdfdfd',
+          'text-secondary': '#d6d2ee',
+          'text-muted': '#9ea3cf',
+        },
+      },
+      // Tuned brighter than the code palette so diff lines read clearly on the purple surfaces.
+      git: { added: '#4ef0a0', removed: '#ff6b78', modified: YELLOW, merged: '#ff8fe0', closed: '#ff8a7e', conflicting: '#ff9a5c', draft: '#b4b9e3' },
+    },
+  })
+
+  // In dark mode every app border is a faint wash of gray-0, near white by default.
+  // Tinting it with the neon accent turns the app's own frames (code blocks, tool groups) that color.
+  // The four message colors follow the mode, so the bubbles work in light and dark.
+  const theme: typeof baseTheme = {
+    ...baseTheme,
+    inputs: {
+      ...baseTheme.inputs,
+      dark: {
+        ...baseTheme.inputs.dark,
+        'gray-0': border,
+        'bg-user-message': '#2e1f3e',
+        'text-user-message': '#fdfdfd',
+        'bg-assistant-message': '#241b2f',
+        'text-assistant-message': '#fdfdfd',
+      },
+      light: {
+        ...baseTheme.inputs.light,
+        'bg-user-message': '#cfcbe0',
+        'text-user-message': '#15121d',
+        'bg-assistant-message': '#e8e6ee',
+        'text-assistant-message': '#15121d',
+      },
+    },
+  }
+
+  // Full: neon borders with glow.
+  const FULL_STYLE: ThemeStyle = {
+    ...text,
+    UserMessage: {
+      ...bubble,
+      color: 'text-user-message',
+      backgroundColor: 'bg-user-message',
+      borderColor: accent,
+      shadow: { x: 0, y: 0, blur: 14, color: userGlow },
+    },
+    AssistantMessage: {
+      ...bubble,
+      color: 'text-assistant-message',
+      backgroundColor: 'bg-assistant-message',
+      borderColor: '#36f9f655',
+      shadow: { x: 0, y: 0, blur: 12, color: '#36f9f633' },
+    },
+    // Each tool call as its own card, so commands stand apart from the prose.
+    ToolUse: {
+      color: 'text-pro',
+      fontFamily: ['code'],
+      backgroundColor: 'surface-0',
+      borderColor: CYAN,
+      borderWidth: 1,
+      radius: 8,
+      paddingX: 12,
+      paddingY: 8,
+      shadow: { x: 0, y: 0, blur: 10, color: '#36f9f655' },
+    },
+  }
+
+  // Subtle: same palette, no glow, quiet borders.
+  const SUBTLE_STYLE: ThemeStyle = {
+    ...text,
+    UserMessage: { ...bubble, color: 'text-user-message', backgroundColor: 'bg-user-message', borderColor: userEdge, shadow: 'none' },
+    AssistantMessage: { ...bubble, color: 'text-assistant-message', backgroundColor: 'bg-assistant-message', borderColor: '#36f9f633', shadow: 'none' },
+    ToolUse: {
+      color: 'text-pro',
+      fontFamily: ['code'],
+      backgroundColor: 'surface-0',
+      borderColor: '#36f9f655',
+      borderWidth: 1,
+      radius: 8,
+      paddingX: 12,
+      paddingY: 6,
+      shadow: 'none',
+    },
+  }
+
+  return { theme, problems, styles: { full: FULL_STYLE, subtle: SUBTLE_STYLE } }
 }
 
-// Subtle: same palette, no glow, quiet borders.
-const SUBTLE_STYLE: ThemeStyle = {
-  ...text,
-  UserMessage: { ...bubble, color: 'text-user-message', backgroundColor: 'bg-user-message', borderColor: '#ff7edb55', shadow: 'none' },
-  AssistantMessage: { ...bubble, color: 'text-assistant-message', backgroundColor: 'bg-assistant-message', borderColor: '#36f9f633', shadow: 'none' },
-  ToolUse: {
-    color: 'text-pro',
-    fontFamily: ['code'],
-    backgroundColor: 'surface-0',
-    borderColor: '#36f9f655',
-    borderWidth: 1,
-    radius: 8,
-    paddingX: 12,
-    paddingY: 6,
-    shadow: 'none',
-  },
-}
+const LOOKS = { private: makeLook('private'), work: makeLook('work') } as const
 
 // Notification chimes only: when Claude is done, needs an answer, or failed.
 // No ambience and no per-tool ticks. The desktop app plays them once the title-bar speaker is on.
@@ -187,21 +203,33 @@ function parseMode(value: unknown): Mode | undefined {
   return MODES.find(mode => mode === word) ?? MODE_ALIASES[word]
 }
 
-function lookFor(mode: 'full' | 'subtle'): ThemeSetArgs {
-  return { colors: theme, ...BACKDROP, style: mode === 'full' ? FULL_STYLE : SUBTLE_STYLE, sound: SOUND }
+function lookFor(variant: Variant, mode: 'full' | 'subtle'): ThemeSetArgs {
+  const { theme, styles } = LOOKS[variant]
+
+  return { colors: theme, ...BACKDROP, style: styles[mode], sound: SOUND }
 }
 
+// The work instance runs with CLAUDE_CONFIG_DIR ending in .claude-work.
+async function detectVariant($: EngineInterface): Promise<Variant> {
+  const configDir = await $.env.get('CLAUDE_CONFIG_DIR')
+
+  return configDir !== undefined && /\.claude-work[\\/]?$/.test(configDir.trim()) ? 'work' : 'private'
+}
+
+// Set once in session.start; /synthwave reuses it.
+let activeVariant: Variant = 'private'
+
 // Sets the look, dropping sound and then style if this build refuses them.
-async function applyMode($: EngineInterface, mode: Mode): Promise<void> {
+async function applyMode($: EngineInterface, variant: Variant, mode: Mode): Promise<void> {
   if (mode === 'off') {
     await $.theme.clear()
 
     return
   }
 
-  const full = lookFor(mode)
+  const full = lookFor(variant, mode)
   const { sound: _sound, ...withoutSound } = full
-  const attempts: readonly ThemeSetArgs[] = [full, withoutSound, { colors: theme, ...BACKDROP }]
+  const attempts: readonly ThemeSetArgs[] = [full, withoutSound, { colors: LOOKS[variant].theme, ...BACKDROP }]
 
   for (const look of attempts) {
     try {
@@ -242,6 +270,8 @@ function labelFor(input: object): string {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    activeVariant = await detectVariant($)
+    const { problems } = LOOKS[activeVariant]
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
 
     if (unpainted !== undefined) {
@@ -253,7 +283,7 @@ export const register: Register = on => {
       description: 'Synthwave look: full, subtle or off (no argument cycles)',
       argumentHint: 'full | subtle | off',
     })
-    await applyMode($, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
+    await applyMode($, activeVariant, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
     // Clears the entry earlier versions left; the engine keeps it across reloads.
     $.ui.status(undefined)
 
@@ -270,7 +300,7 @@ export const register: Register = on => {
     }
 
     await $.store.set(MODE_KEY, requested)
-    await applyMode($, requested)
+    await applyMode($, activeVariant, requested)
 
     return { text: `Synthwave: ${requested}`, isTextDisplayOnly: true }
   })
