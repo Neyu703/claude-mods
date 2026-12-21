@@ -129,7 +129,7 @@ const PALETTES: readonly Palette[] = [
     label: 'Blutrot',
     accent: '#ff2d55',
     success: CYAN,
-    neonBorder: '#ff6b88',
+    neonBorder: '#ff8099',
     userGlow: '#ff2d5566',
     subtleBorder: '#ff2d5555',
     surfaces: ['#1a0a0e', '#241015', '#2c141a', '#371a22'],
