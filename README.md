@@ -38,3 +38,7 @@ The previews are illustrations drawn from the real colors and texts of each mod.
 From a shell: `claude plugin install <mod> --marketplace Neyu703/claude-mods`.
 
 In a running session, `/reload-plugins` loads a change.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party material stays under its own terms, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
