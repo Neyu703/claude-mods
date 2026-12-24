@@ -11,6 +11,8 @@ const GLOBAL_OPTIONS = String.raw`(?:\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|names
 const ARGUMENTS = String.raw`(?:${SHELL_TOKEN}|[<>]&|&>|[^\n"'\\$;&|])*`
 const COMMIT_BYPASS = new RegExp(String.raw`\bgit(?:\.exe)?["']?${GLOBAL_OPTIONS}\s+["']?commit["']?(?=\s)${ARGUMENTS}\s["']?(?:--no-verify|--no-gpg-sign|-n)\b`)
 
+// Destructive git commands are deliberately not checked here: a separate hook
+// asks before running them, while a deny could not be approved by the user.
 const GUARD_RULES: GuardRule[] = [
   {
     pattern: /\bgit\b[^\n]*\bcommit\b[\s\S]*(co-authored-by|generated with)/i,
@@ -19,26 +21,6 @@ const GUARD_RULES: GuardRule[] = [
   {
     pattern: COMMIT_BYPASS,
     reason: 'Do not bypass hooks or signing when committing.',
-  },
-  {
-    pattern: /\bgit\b[^\n]*\breset\b[^\n]*--hard/,
-    reason: '`git reset --hard` discards changes. Confirm the scope first.',
-  },
-  {
-    pattern: /\bgit\b[^\n]*\bpush\b[^\n]*(\s--force\b|\s--force-with-lease\b|\s-f\b)/,
-    reason: 'Force-push only after explicit approval.',
-  },
-  {
-    pattern: /\bgit\b[^\n]*\bclean\b[^\n]*\s-[a-z]*f/,
-    reason: '`git clean -f` permanently deletes untracked files.',
-  },
-  {
-    pattern: /\bgit\b[^\n]*\b(checkout|restore)\b[^\n]*(\s--\s|\s\.(\s|$))/,
-    reason: 'Discards working-tree changes. Confirm the scope first.',
-  },
-  {
-    pattern: /\bgit\b[^\n]*\bbranch\b[^\n]*\s-D\b/,
-    reason: '`git branch -D` deletes a branch that is not merged.',
   },
 ]
 

@@ -50,8 +50,10 @@ const ALLOWED_COMMANDS = [
   'ls -la',
 ]
 
-const OTHER_RULES = [
-  { name: 'attribution', command: 'git commit -m "fix: x\n\nCo-Authored-By: Someone <a@b.c>"' },
+const ATTRIBUTION_COMMIT = 'git commit -m "fix: x\n\nCo-Authored-By: Someone <a@b.c>"'
+
+// Left to a separate hook that asks the user, so the guard must not deny them.
+const DESTRUCTIVE_COMMANDS = [
   { name: 'reset --hard', command: 'git reset --hard HEAD~1' },
   { name: 'force push', command: 'git push --force origin main' },
   { name: 'clean -f', command: 'git clean -fd' },
@@ -90,11 +92,18 @@ for (const command of ALLOWED_COMMANDS) {
   })
 }
 
-for (const { name, command } of OTHER_RULES) {
-  test(`still denies ${name}`, async ($, on) => {
+test('denies a commit message with attribution', async ($, on) => {
+  const { result, hasReached } = await run(ATTRIBUTION_COMMIT, $, on)
+
+  expect(hasReached).toBe(false)
+  expect(result.deny).toMatch(/must not carry attribution/)
+})
+
+for (const { name, command } of DESTRUCTIVE_COMMANDS) {
+  test(`lets ${name} through`, async ($, on) => {
     const { result, hasReached } = await run(command, $, on)
 
-    expect(hasReached).toBe(false)
-    expect(result.deny).toBeDefined()
+    expect(hasReached).toBe(true)
+    expect(result.deny).toBeUndefined()
   })
 }

@@ -1,5 +1,5 @@
 {
   "name": "commit-guard",
-  "version": "0.1.1",
-  "description": "Blocks attribution in commit messages and destructive git commands."
+  "version": "0.1.2",
+  "description": "Blocks attribution in commit messages and commits that bypass hooks or signing."
 }
