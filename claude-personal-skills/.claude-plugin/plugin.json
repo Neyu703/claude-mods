@@ -1,6 +1,6 @@
 {
   "name": "personal-skills",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Personal skill collection for claude.ai (chat, mobile, Cowork): session retrospective, UI/UX guidelines, coding rules, code audit, performance, frontend and Windows shell gotchas.",
   "author": {
     "name": "Neyu703"

@@ -20,7 +20,7 @@ Prüfpflicht siehe Kern. Grundlage sind „19 Principles of UX & Animation“, N
 3. **Exaggeration** macht Bewegung erkennbar. Im Arbeitskontext präzise und zurückhaltend bleiben.
 4. **Shared element transitions** nur für Hauptinhalte. Pro Ansicht eindeutiges view-transition-name vor und nach dem Wechsel beibehalten, temporäre Namen anschließend entfernen. DOM-Update auch ohne Animation sicherstellen. React-Alternative ist layoutId.
 5. **Origin awareness** richtet transform-origin von Popovers am Auslöser aus, inklusive Kollisionskorrektur. Freie Dialoge zentrieren. Popovers starten bei `scale(0.95)` plus Fade, nie bei 0 (DgJO_e6tVkF). Beim Schließen laufen sie zum Auslöser zurück statt in der eigenen Mitte zu verblassen (DfXKRDQRBS_). Radix und Base UI liefern den Ursprung als CSS-Variable (DgQVS1SR235).
-6. **Morph** verbindet Zustände wie Button, Spinner und Häkchen bei stabiler Breite.
+6. **Morph** verbindet Zustände wie Button, Spinner und Häkchen bei stabiler Breite. Auf/Zu-Symbole drehen sich, statt gegen ein zweites Icon zu tauschen: Plus um 45° zum ×, Pfeil um 180°; dazu `aria-expanded` am Auslöser (Plus zu × aus DhLe7ZJpwJT).
 7. **Scroll snap** bevorzugt proximity. Bei mandatory jedes Kind ausrichten. Feste Header über scroll-padding oder scroll-margin berücksichtigen.
 8. **Squash and stretch** vermittelt Gewicht. In Geschäftsanwendungen höchstens dezent einsetzen, z. B. den Knopf eines Schalters unterwegs um 12 % strecken und dabei schmaler machen, sodass die Fläche gleich bleibt (DfXKRDQRBS_).
 9. **Rubber banding** dämpft Gesten am Rand und federt zurück. overscroll-behavior bewusst wählen.
@@ -70,6 +70,8 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - **Tooltip-Folge**: Ist ein Tooltip offen, erscheint der nächste ohne Verzögerung und ohne Animation. (DgQVS1SR235)
 - **Hover ohne Flackern**: Rutscht das Element beim Hover unter dem Zeiger weg, flackert es. Der Hover liegt deshalb auf einem ruhenden Elternelement, bewegt wird das Kind. (DgQVS1SR235)
 - **Karten-Hover**: Klickbare Produkt- oder Übersichtskarten heben sich kaum merklich: `scale(1.01)`, Schatten von `2px 4px 12px` mit 8 % auf `2px 4px 16px` mit 16 % Schwarz, 300 ms mit der Hover-Kurve oben (Werte im CSS von apple.com/store geprüft, 2026-12-24). `:focus-within` bekommt denselben Effekt. Nicht für dichte Arbeitslisten. (DhU7oQGgXsM)
+- **Unterstrich mit Richtung**: Bei Navigations-Links ohne festen Unterstrich läuft er bei Hover und Fokus von links ein und nach rechts hinaus. Links im Fließtext bleiben immer unterstrichen (Kern). (DhLe7ZJpwJT)
+- **Pfeil im Haupt-Button**: Nur auf Marketing-Seiten und nur an der Primäraktion darf der Pfeil beim Hover nach rechts hinauslaufen, während von links ein neuer nachkommt, oder leicht nach oben kippen. (DhLe7ZJpwJT)
 - **Crossfade kaschieren**: Sind beim Überblenden (z. B. Icon-Wechsel) kurz beide Elemente zu erkennen, während des Wechsels `filter: blur(2px)` ergänzen (DgQVS1SR235). Icons wechseln mit Skalierung, Deckkraft und Blur zusammen statt hart. (DfXKRDQRBS_)
 - **Keine leere Pause**: Der neue Zustand kommt schon, während der alte geht, z. B. beim Buttontext „Speichern“ → „Gespeichert“. Ausnahme: Der letzte Listeneintrag, siehe Listen. (DfXKRDQRBS_)
 - **Maske statt Fade**: Aufklappende Inhalte per `clip-path` freilegen. Gleitet eine Tab-Markierung über Text, wechselt dessen Farbe genau an ihrer Kante. (DfXKRDQRBS_)
@@ -91,6 +93,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DgJO_e6tVkF: Instagram-Reel theecommguy, 2026-11-25 (10 Motion-Tipps)
 - DgQVS1SR235: Instagram-Reel charles.unemployed, 2026-11-27 (20 Animationstipps)
 - DfXKRDQRBS_: Instagram-Reel charles.unemployed, 2026-11-05 (20 Animationstipps, nur im Video genannt)
+- DhLe7ZJpwJT: Instagram-Reel thedzianis, 2026-12-20 (11 Micro-Interactions, ohne Zeitwerte)
 - DhU7oQGgXsM: Instagram-Reel metic.studio_official, 2026-12-24 (Karten-Hover im Apple Store)
 
 ## Bewusst nicht übernommen
@@ -102,4 +105,9 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - 3D-Perspektive auf flachen Elementen: Deko. (DfphRvFBx54)
 - Am Scheitel eines Bogens bis `scale(1.3)` vergrößern und den Schatten wachsen lassen: zu verspielt für Arbeitsoberflächen, siehe Prinzip 8. (DgQVS1SR235)
 - `will-change: transform` pauschal gegen Zittern: kostet Speicher, nur gezielt (siehe Flüssigkeit). (DgQVS1SR235)
+- Button schrumpft auf die Breite von „Gesendet“: widerspricht der stabilen Breite (Prinzip 6); Text und Häkchen wechseln, die Breite bleibt. (DhLe7ZJpwJT)
+- Hüpfendes Icon beim Auswählen: Bounce bei einer Alltagsaktion; Rahmen und Text zeigen die Auswahl. (DhLe7ZJpwJT)
+- Umlaufende Kontur und Eckklammern um Buttons: Deko und leicht mit dem Fokusring zu verwechseln. (DhLe7ZJpwJT)
+- Einzeln rollende Buchstaben und einlaufende Farbfläche im Button: Deko, der Text ist währenddessen kaum lesbar. (DhLe7ZJpwJT)
+- Ring, der dem Mauszeiger folgt: Deko, nur Maus. (DhLe7ZJpwJT)
 - Pose to pose und Overall appeal: keine umsetzbare Regel. (DfphRvFBx54)
