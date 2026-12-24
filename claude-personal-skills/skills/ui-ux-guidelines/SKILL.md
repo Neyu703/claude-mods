@@ -1,14 +1,14 @@
 ---
 name: ui-ux-guidelines
-description: 'UI/UX rules for building, styling or reviewing any interface: website, web app, artifact, dashboard, form, component. Covers interaction states, forms, spacing, typography, colour, motion, responsive layout, accessibility and avoiding the AI look. Triggered by "UI bauen", "Website", "Artefakt erstellen", "Design", "schön machen".'
+description: 'UI/UX rules for building, styling or reviewing any interface: website, web app, artifact, dashboard, form, component. Covers interaction states, forms, spacing, typography, colour, motion, responsive layout, accessibility, avoiding the AI look, theme switchers and progress views for long runs. Triggered by "UI bauen", "Website", "Artefakt erstellen", "Design", "schön machen".'
 ---
 
 > Generated from `~/.claude/Memory/reference-ui-ux-guidelines.md` by `build.py` — edit the memory file, not this one.
-> Outside Claude Code (claude.ai chat, mobile, Cowork): references to the `frontend-patterns` skill, the browser pane and local paths don't apply; check artifacts against the listed test sizes by reasoning instead.
+> Outside Claude Code (claude.ai chat, mobile, Cowork): the browser pane and local paths don't apply; check artifacts against the listed test sizes by reasoning instead.
 
 ## Wann anwenden
 
-Bei **jeder UI-, CSS- und UX-Arbeit** — Websites, Web-Apps, Komponenten, Styling — vor dem ersten UI-Code lesen und von Anfang an umsetzen. Gilt auch für Worker; Briefs nennen die Datei. Gilt für **alle Projekte**, auch Arbeitsprojekte, außer der User sagt ausdrücklich etwas anderes (User 2026-12-15); ein vorhandenes Designsystem liefert Tokens und Komponenten, die Prinzipien gelten trotzdem.
+Bei **jeder UI-, CSS- und UX-Arbeit** — Websites, Web-Apps, Komponenten, Styling — vor dem ersten UI-Code lesen und von Anfang an umsetzen. Gilt für **alle Projekte**, auch Arbeitsprojekte, außer der User sagt ausdrücklich etwas anderes (User 2026-12-15); ein vorhandenes Designsystem liefert Tokens und Komponenten, die Prinzipien gelten trotzdem.
 
 **How to apply:** Universelle Regeln, Interaktions-States, Anti-KI-Look und Web-Checkliste gelten immer, die Detaildateien laut **Pflichtlektüre je Aufgabe**. Plattformspezifische Maße (Apple-/Android-/Windows-Skalen) bei nativer Ziel-Plattform in der Live-Doku nachschlagen. CSS-Umsetzungsfallen stehen im `frontend-patterns`-Skill.
 
@@ -23,6 +23,8 @@ Trifft eine Zeile zu, die Datei **vor dem ersten Code** lesen; mehrere Zeilen k�
 | Animation, Übergänge, Gesten, Drag-and-drop, Ladezustände, Feedback | `references/motion.md` |
 | neues Layout, Styling, Farben, Typografie | `references/visual-design.md` |
 | neues Layout, Responsive, Navigation, native Ziele | `references/form-factors.md` |
+| Hell/Dunkel-Umschalter, Farbpaletten | `references/theme-switcher.md` |
+| langer Lauf mit Fortschrittsanzeige (Import, Build, Migration) | `references/job-progress.md` |
 
 ## Universelle Regeln (Schnittmenge aller Guidelines)
 
@@ -93,7 +95,7 @@ Bei UI-Arbeit in jedem Projekt alle Prinzipien prüfen, auch im Beruf, außer de
 - **Effekte**: weiche Schlagschatten auf allem, Glow hinter Headline, glänzende 3D-Blobs, 1-px-Grau-Rahmen auf jeder Karte, ungefragter Dark Mode, Bounce-Animationen, überall identisches Einblenden. Effekt nur mit konkretem Zweck; die Regeln in `references/motion.md` gelten. Dithering- und ASCII-Grafiken, überladene Diagramme und Schein-Oberflächen mit erfundenen Details (DfSbDWhR2bi).
 - **Akzentlinie**: farbiger Balken mit Rundung am linken Panel-Rand ohne Bedeutung → weglassen.
 - **Icons**: generische Thin-Line-Icons, die zu jedem Produkt passen; Emoji als Icons. Eine Icon-Familie wählen, die zur Marke passt, bzw. Feature-spezifische Symbole.
-- **Texte**: austauschbare Slogans („Build faster. Ship smarter.", „Scale without limits"), Em-Dash-Ketten, Dreierlisten, erfundene Bewertungen oder Kundenstimmen. Jede Zeile so schreiben, dass nur dieses Produkt sie sagen könnte, für eine konkrete Zielgruppe, in echter Stimme (Schreibstil des Users: `topics/writing-style.md`). Punkt am Ende von Titeln (DfSbDWhR2bi).
+- **Texte**: austauschbare Slogans („Build faster. Ship smarter.", „Scale without limits"), Em-Dash-Ketten, Dreierlisten, erfundene Bewertungen oder Kundenstimmen. Jede Zeile so schreiben, dass nur dieses Produkt sie sagen könnte, für eine konkrete Zielgruppe, in echter Stimme. Punkt am Ende von Titeln (DfSbDWhR2bi).
 - **Nur Happy Path**: fehlende Empty/Loading/Error/Invalid-States → siehe Interaktions-States; sie sind der schnellste Weg zu „echtem Produkt".
 - **Alles gleichzeitig sichtbar** (Tabelle + Eingabe + Export nebeneinander) → Progressive Disclosure, pro Schritt nur das Nötige.
 - **Bewegung**: nichts bewegt sich oder alles gleich. Mikro-Interaktionen an Primärbutton und Eingaben; Scroll-Animation nur für Navigation/Storytelling.

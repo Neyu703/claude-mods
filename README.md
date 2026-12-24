@@ -28,7 +28,17 @@ The previews are illustrations drawn from the real colors and texts of each mod.
 
 ## personal-skills
 
-Two skills: `retro-chat`, an end-of-session retrospective that states durable insights so claude.ai memory picks them up, and `ui-ux-guidelines`, UI/UX rules for building and reviewing interfaces. The folder is generated from my config repo by `build.py`; don't edit it here.
+My skills for claude.ai and Claude Code:
+
+- `ui-ux-guidelines`: UI/UX rules for building and reviewing interfaces, with recipes for theme switchers and progress views
+- `coding-rules`: stack, code, dependency and commit message rules
+- `principles`: audit of existing code against DRY, KISS, SOLID and readability
+- `app-performance`: finding why an app, query or page is slow
+- `frontend-patterns`: CSS, animation and React Native Web gotchas
+- `windows-shell`: Git Bash, PowerShell and path gotchas on Windows
+- `retro-chat`: end-of-session retrospective that states durable insights so claude.ai memory picks them up
+
+The folder is generated from my config repo by `build.py`; don't edit it here.
 
 ## Install
 
