@@ -3,8 +3,8 @@ Lesen bei Animation, Übergängen, Gesten, Drag-and-drop, Ladezuständen und Fee
 ## Allgemeine Motion-Regeln
 
 - Zweckgebunden, kurz, unterbrechbar, Richtung rein/raus konsistent, nicht bei hochfrequenten Interaktionen, nie einziger Informationsträger.
-- **Zeiten** (Orientierung): Mikrofeedback ≤100 ms; übliche Übergänge 150–300 ms `[M]`; längere Wege dauern länger.
-- **Easing**: ease-out rein, ease-in raus und kürzer, ease-in-out für Bewegung/Größenänderung im Bild, linear nur für Spinner/Fortschritt.
+- **Zeiten** (Orientierung): Mikrofeedback ≤100 ms; übliche Übergänge 150–300 ms `[M]`; längere Wege dauern länger. Dropdowns 150–250 ms, Ausblenden etwa 30 % kürzer als Einblenden (Werte aus DgJO_e6tVkF).
+- **Easing**: ease-out rein, ease-in raus und kürzer, ease-in-out für Bewegung/Größenänderung im Bild, linear nur für Spinner/Fortschritt. Kein Bounce bei Alltagselementen wie Dialogen und Menüs, höchstens bei seltenen Erfolgsmomenten (DgJO_e6tVkF).
 - **Reduced Motion** (`prefers-reduced-motion: reduce`): nur Fades statt Slide/Zoom/Blur, oder aus.
 - **Flüssigkeit**: Ziel 60 fps, dafür bevorzugt `transform` und `opacity` animieren. Die im Post genannten 24 fps sind höchstens die Untergrenze. (Dg2mDu4Rx75)
 - **Überlappendes gemeinsam ausblenden**: `opacity` auf den Container setzen statt auf jedes Element, sonst scheinen die Überlappungen durch (z. B. Avatar-Stapel). (Dg2mDu4Rx75)
@@ -17,7 +17,7 @@ Prüfpflicht siehe Kern. Grundlage sind „19 Principles of UX & Animation“, N
 2. **Staggering** beginnt sofort. Verzögerung je Element begrenzen, etwa 30–80 ms und maximal 600 ms insgesamt. Bei reduzierter Bewegung alles sofort zeigen.
 3. **Exaggeration** macht Bewegung erkennbar. Im Arbeitskontext präzise und zurückhaltend bleiben.
 4. **Shared element transitions** nur für Hauptinhalte. Pro Ansicht eindeutiges view-transition-name vor und nach dem Wechsel beibehalten, temporäre Namen anschließend entfernen. DOM-Update auch ohne Animation sicherstellen. React-Alternative ist layoutId.
-5. **Origin awareness** richtet transform-origin von Popovers am Auslöser aus, inklusive Kollisionskorrektur. Freie Dialoge zentrieren.
+5. **Origin awareness** richtet transform-origin von Popovers am Auslöser aus, inklusive Kollisionskorrektur. Freie Dialoge zentrieren. Popovers starten bei `scale(0.95)` plus Fade, nie bei 0 (DgJO_e6tVkF).
 6. **Morph** verbindet Zustände wie Button, Spinner und Häkchen bei stabiler Breite.
 7. **Scroll snap** bevorzugt proximity. Bei mandatory jedes Kind ausrichten. Feste Header über scroll-padding oder scroll-margin berücksichtigen.
 8. **Squash and stretch** vermittelt Gewicht. In Geschäftsanwendungen höchstens dezent einsetzen.
@@ -65,7 +65,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 ### Bewegungsgestaltung
 
 - **Staging**: Pro Moment nur ein Element in Bewegung bzw. hervorgehoben, der Rest tritt zurück (ergänzt Prinzipien 15 und 16). (DfphRvFBx54)
-- **Follow through**: Teile schwingen nach dem Hauptelement kurz nach; im Arbeitskontext höchstens dezent. (DfphRvFBx54)
+- **Follow through**: Teile schwingen nach dem Hauptelement kurz nach; im Arbeitskontext höchstens dezent. Bei Panels kommt zuerst der Container, der Inhalt setzt sich kurz danach (DgJO_e6tVkF). (DfphRvFBx54)
 - **Arcs**: Längere Wege leicht gekrümmt statt schnurgerade; kurze UI-Wege bleiben gerade. (DfphRvFBx54)
 - **Secondary action**: Eine kleine Begleitbewegung stützt die Hauptaktion und konkurriert nie mit ihr. (DfphRvFBx54)
 
@@ -75,6 +75,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DgsEoveSQFd: Instagram-Reel shiv.remastered, 2026-12-08
 - DfphRvFBx54: Instagram-Reel charles.unemployed, 2026-11-12 (Disney-Prinzipien und Laws of UX)
 - Dg2mDu4Rx75: Instagram-Reel charles.unemployed, 2026-12-12 (17 Polish-Tipps)
+- DgJO_e6tVkF: Instagram-Reel theecommguy, 2026-11-25 (10 Motion-Tipps)
 
 ## Bewusst nicht übernommen
 
