@@ -3,10 +3,12 @@ Lesen bei Animation, Übergängen, Gesten, Drag-and-drop, Ladezuständen und Fee
 ## Allgemeine Motion-Regeln
 
 - Zweckgebunden, kurz, unterbrechbar, Richtung rein/raus konsistent, nicht bei hochfrequenten Interaktionen, nie einziger Informationsträger.
-- **Zeiten** (Orientierung): Mikrofeedback ≤100 ms; übliche Übergänge 150–300 ms `[M]`; längere Wege dauern länger. Dropdowns 150–250 ms, Ausblenden etwa 30 % kürzer als Einblenden (Werte aus DgJO_e6tVkF).
-- **Easing**: ease-out rein, ease-in raus und kürzer, ease-in-out für Bewegung/Größenänderung im Bild, linear nur für Spinner/Fortschritt. Kein Bounce bei Alltagselementen wie Dialogen und Menüs, höchstens bei seltenen Erfolgsmomenten (DgJO_e6tVkF).
+- **Zeiten** (Orientierung): Mikrofeedback ≤100 ms; übliche Übergänge 150–300 ms `[M]`; längere Wege dauern länger. Dropdowns 150–250 ms, Ausblenden etwa 20–30 % kürzer als Einblenden (20 % aus DfXKRDQRBS_, übrige Werte aus DgJO_e6tVkF).
+- **Easing**: ease-out rein und raus, raus kürzer; nie ease-in, weil es träge startet (DgQVS1SR235); ease-in-out für Bewegung/Größenänderung im Bild, linear nur für Spinner/Fortschritt. Kein Bounce bei Alltagselementen wie Dialogen und Menüs, höchstens bei seltenen Erfolgsmomenten (DgJO_e6tVkF).
+- **Eigene Kurven**: Wirkt eine eingebaute Kurve lasch, eine `cubic-bezier()` als Token nehmen: für Bewegung im Bild z. B. `(0.645, 0.045, 0.355, 1)` (DgQVS1SR235), für Hover z. B. `(0, 0, 0.5, 1)` (DhU7oQGgXsM).
+- **Sofort statt animiert** (DgQVS1SR235): Was die Pfeiltasten bewegen (Auswahl in Menü, Liste, Befehlspalette), springt ohne Übergang. In ständig genutzten Listen bleibt der Hover-Zustand sichtbar, wechselt aber ohne Übergang.
 - **Reduced Motion** (`prefers-reduced-motion: reduce`): nur Fades statt Slide/Zoom/Blur, oder aus.
-- **Flüssigkeit**: Ziel 60 fps, dafür bevorzugt `transform` und `opacity` animieren. Die im Post genannten 24 fps sind höchstens die Untergrenze. (Dg2mDu4Rx75)
+- **Flüssigkeit**: Ziel 60 fps, dafür bevorzugt `transform` und `opacity` animieren. Die im Post genannten 24 fps sind höchstens die Untergrenze. (Dg2mDu4Rx75) Zittert eine Animation sichtbar, `will-change: transform` nur an diesem Element und nur für ihre Dauer setzen (DgQVS1SR235); laut MDN letztes Mittel, weil es dauerhaft Speicher belegt.
 - **Überlappendes gemeinsam ausblenden**: `opacity` auf den Container setzen statt auf jedes Element, sonst scheinen die Überlappungen durch (z. B. Avatar-Stapel). (Dg2mDu4Rx75)
 
 ## 19 UX- & Animationsprinzipien
@@ -17,10 +19,10 @@ Prüfpflicht siehe Kern. Grundlage sind „19 Principles of UX & Animation“, N
 2. **Staggering** beginnt sofort. Verzögerung je Element begrenzen, etwa 30–80 ms und maximal 600 ms insgesamt. Bei reduzierter Bewegung alles sofort zeigen.
 3. **Exaggeration** macht Bewegung erkennbar. Im Arbeitskontext präzise und zurückhaltend bleiben.
 4. **Shared element transitions** nur für Hauptinhalte. Pro Ansicht eindeutiges view-transition-name vor und nach dem Wechsel beibehalten, temporäre Namen anschließend entfernen. DOM-Update auch ohne Animation sicherstellen. React-Alternative ist layoutId.
-5. **Origin awareness** richtet transform-origin von Popovers am Auslöser aus, inklusive Kollisionskorrektur. Freie Dialoge zentrieren. Popovers starten bei `scale(0.95)` plus Fade, nie bei 0 (DgJO_e6tVkF).
+5. **Origin awareness** richtet transform-origin von Popovers am Auslöser aus, inklusive Kollisionskorrektur. Freie Dialoge zentrieren. Popovers starten bei `scale(0.95)` plus Fade, nie bei 0 (DgJO_e6tVkF). Beim Schließen laufen sie zum Auslöser zurück statt in der eigenen Mitte zu verblassen (DfXKRDQRBS_). Radix und Base UI liefern den Ursprung als CSS-Variable (DgQVS1SR235).
 6. **Morph** verbindet Zustände wie Button, Spinner und Häkchen bei stabiler Breite.
 7. **Scroll snap** bevorzugt proximity. Bei mandatory jedes Kind ausrichten. Feste Header über scroll-padding oder scroll-margin berücksichtigen.
-8. **Squash and stretch** vermittelt Gewicht. In Geschäftsanwendungen höchstens dezent einsetzen.
+8. **Squash and stretch** vermittelt Gewicht. In Geschäftsanwendungen höchstens dezent einsetzen, z. B. den Knopf eines Schalters unterwegs um 12 % strecken und dabei schmaler machen, sodass die Fläche gleich bleibt (DfXKRDQRBS_).
 9. **Rubber banding** dämpft Gesten am Rand und federt zurück. overscroll-behavior bewusst wählen.
 10. **Labor illusion** bedeutet hier ausschließlich echte Verarbeitungsschritte sichtbar zu machen. Keine künstliche Wartezeit.
 11. **Doherty threshold** legt schnelle Antworten nahe. Bei mehr als etwa 400 ms sofort Feedback geben, ab zehn Sekunden ein voraussichtliches Ende anzeigen.
@@ -29,7 +31,7 @@ Prüfpflicht siehe Kern. Grundlage sind „19 Principles of UX & Animation“, N
 14. **Fitts’s law** begünstigt große, nahe Ziele. Kleine Kanten und Bedienabstände prüfen, Trefferfläche durch Padding vergrößern.
 15. **Von Restorff effect** hebt eine einzige Primäraktion in konsistenter Umgebung hervor.
 16. **Change blindness** vermeiden. Status und Fehler nahe am Fokus zeigen, konkurrierende Wechsel verhindern.
-17. **Interruptible motion** übernimmt aktuellen Wert und Gestengeschwindigkeit. Bei Federanimationen können Eigenschaften zeitversetzt enden.
+17. **Interruptible motion** übernimmt aktuellen Wert und Gestengeschwindigkeit. Bei Federanimationen können Eigenschaften zeitversetzt enden. Solange der Nutzer etwas festhält, folgt es dem Zeiger direkt ohne Übergang; animiert wird erst nach dem Loslassen (DfXKRDQRBS_).
 18. **Peak-end rule** bei abgeschlossenen Abläufen beachten. Besonders Fehler, Wartezeiten und Abschluss gestalten.
 19. **Fling** überträgt Gestengeschwindigkeit und bremst aus. Beim Wegwischen neben Distanz auch Geschwindigkeit berücksichtigen.
 
@@ -61,11 +63,22 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 
 - **Stepper**: Erst füllt sich die Verbindungslinie, dann wird der nächste Schritt aktiv (~220 ms). (Dgz3A-WSu2P)
 - **Skeleton → Inhalt**: Bei identischen Maßen überblenden, kein Layout-Shift (ergänzt Prinzip 13). (Dgz3A-WSu2P)
+- **Erfolg bestätigen**: Zum Erfolgstext pulsiert das Element genau einmal; der Text trägt die Information. Nur bei wichtigen Aktionen, nicht bei jedem automatischen Speichern. (DfXKRDQRBS_)
+
+### Hover, Tooltips und Austausch
+
+- **Tooltip-Folge**: Ist ein Tooltip offen, erscheint der nächste ohne Verzögerung und ohne Animation. (DgQVS1SR235)
+- **Hover ohne Flackern**: Rutscht das Element beim Hover unter dem Zeiger weg, flackert es. Der Hover liegt deshalb auf einem ruhenden Elternelement, bewegt wird das Kind. (DgQVS1SR235)
+- **Karten-Hover**: Klickbare Produkt- oder Übersichtskarten heben sich kaum merklich: `scale(1.01)`, Schatten von `2px 4px 12px` mit 8 % auf `2px 4px 16px` mit 16 % Schwarz, 300 ms mit der Hover-Kurve oben (Werte im CSS von apple.com/store geprüft, 2026-12-24). `:focus-within` bekommt denselben Effekt. Nicht für dichte Arbeitslisten. (DhU7oQGgXsM)
+- **Crossfade kaschieren**: Sind beim Überblenden (z. B. Icon-Wechsel) kurz beide Elemente zu erkennen, während des Wechsels `filter: blur(2px)` ergänzen (DgQVS1SR235). Icons wechseln mit Skalierung, Deckkraft und Blur zusammen statt hart. (DfXKRDQRBS_)
+- **Keine leere Pause**: Der neue Zustand kommt schon, während der alte geht, z. B. beim Buttontext „Speichern“ → „Gespeichert“. Ausnahme: Der letzte Listeneintrag, siehe Listen. (DfXKRDQRBS_)
+- **Maske statt Fade**: Aufklappende Inhalte per `clip-path` freilegen. Gleitet eine Tab-Markierung über Text, wechselt dessen Farbe genau an ihrer Kante. (DfXKRDQRBS_)
+- **Austausch an Ort und Stelle**: Das neue Element nimmt sofort den Platz des alten ein, nichts springt. In Motion `AnimatePresence mode="popLayout"`; das Elternelement braucht dann `position: relative`, eigene Komponenten müssen den `ref` durchreichen. (DgQVS1SR235)
 
 ### Bewegungsgestaltung
 
 - **Staging**: Pro Moment nur ein Element in Bewegung bzw. hervorgehoben, der Rest tritt zurück (ergänzt Prinzipien 15 und 16). (DfphRvFBx54)
-- **Follow through**: Teile schwingen nach dem Hauptelement kurz nach; im Arbeitskontext höchstens dezent. Bei Panels kommt zuerst der Container, der Inhalt setzt sich kurz danach (DgJO_e6tVkF). (DfphRvFBx54)
+- **Follow through**: Teile schwingen nach dem Hauptelement kurz nach; im Arbeitskontext höchstens dezent. Bei Panels kommt zuerst der Container, der Inhalt setzt sich kurz danach (DgJO_e6tVkF); ein Badge folgt seiner Karte mit etwa 50 ms Abstand (DfXKRDQRBS_). (DfphRvFBx54)
 - **Arcs**: Längere Wege leicht gekrümmt statt schnurgerade; kurze UI-Wege bleiben gerade. (DfphRvFBx54)
 - **Secondary action**: Eine kleine Begleitbewegung stützt die Hauptaktion und konkurriert nie mit ihr. (DfphRvFBx54)
 
@@ -76,6 +89,9 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DfphRvFBx54: Instagram-Reel charles.unemployed, 2026-11-12 (Disney-Prinzipien und Laws of UX)
 - Dg2mDu4Rx75: Instagram-Reel charles.unemployed, 2026-12-12 (17 Polish-Tipps)
 - DgJO_e6tVkF: Instagram-Reel theecommguy, 2026-11-25 (10 Motion-Tipps)
+- DgQVS1SR235: Instagram-Reel charles.unemployed, 2026-11-27 (20 Animationstipps)
+- DfXKRDQRBS_: Instagram-Reel charles.unemployed, 2026-11-05 (20 Animationstipps, nur im Video genannt)
+- DhU7oQGgXsM: Instagram-Reel metic.studio_official, 2026-12-24 (Karten-Hover im Apple Store)
 
 ## Bewusst nicht übernommen
 
@@ -84,4 +100,6 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - Maus-Spotlight: Deko-Glow. (DgsEoveSQFd)
 - Buttons, die ihr Label erst bei Hover zeigen: auf Touch unsichtbar, Erkennen statt Erinnern. (DgsEoveSQFd)
 - 3D-Perspektive auf flachen Elementen: Deko. (DfphRvFBx54)
+- Am Scheitel eines Bogens bis `scale(1.3)` vergrößern und den Schatten wachsen lassen: zu verspielt für Arbeitsoberflächen, siehe Prinzip 8. (DgQVS1SR235)
+- `will-change: transform` pauschal gegen Zittern: kostet Speicher, nur gezielt (siehe Flüssigkeit). (DgQVS1SR235)
 - Pose to pose und Overall appeal: keine umsetzbare Regel. (DfphRvFBx54)

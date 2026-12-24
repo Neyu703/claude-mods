@@ -37,7 +37,7 @@ Trifft eine Zeile zu, die Datei **vor dem ersten Code** lesen; mehrere Zeilen k�
 - **Hierarchie**: wichtigstes oben/leading; Gruppierung über Whitespace, dann Container, zuletzt Linien; Progressive Disclosure; eine klare Primäraktion pro View (max 1–2 prominente Buttons), Präferenz über Stil statt Größe.
 - **Raster**: alles in Vielfachen von 4 (Fluent-Pflicht, Material 4/8-dp-Grid); Radien konzentrisch (innen = max(0, außen − Abstand); shiv.remastered, DgnCFaVy5Zi).
 - **Optische Ausrichtung**: Nach Auge ausrichten, nicht nur rechnerisch. Asymmetrische Icons (Play, Download, Pfeile) um 1–2 px zum optischen Zentrum schieben; bei Buttons mit Icon + Text auf der Icon-Seite weniger Padding, weil das Icon eigenen Leerraum mitbringt. Zentral in der Komponente lösen, Trefferfläche bleibt gleich; bewusste Ausnahme vom 4er-Raster.
-- **Touch-Targets**: 44 pt (Apple) / 48 dp (Material) / WCAG-2.2-AA-Minimum 24×24 CSS px → Ziel ≥44–48 px bei Touch, ≥24 px bei Maus; Icon 24 + Padding.
+- **Touch-Targets**: 44 pt (Apple) / 48 dp (Material) / WCAG-2.2-AA-Minimum 24×24 CSS px → Ziel ≥44–48 px bei Touch, ≥24 px bei Maus; Icon 24 + Padding oder, wenn das Layout nicht wachsen darf, ein unsichtbares `::before` als Trefferfläche (DgQVS1SR235). Trefferflächen dürfen sich nicht überlappen.
 - **Typo**: 1 Schrift (max 2); Regular + Semibold/Bold, keine Light-Weights für Fließtext; 50–75 Zeichen (ch) pro Zeile, überall, auch Ultrawide; linksbündig; Mindestgröße ~11–12 px; Nutzer-Textskalierung (Dynamic Type/sp/rem) nie brechen → Layout darf umbrechen/stapeln.
 - **Farbe**: semantische Tokens statt Hex im Code und erhöhter Kontrast, immer; Dark Mode nur, wenn das Projekt ihn vorsieht oder der User ihn will, dann vollständig und in beiden Themes geprüft; Kontrast 4,5:1 Text / 3:1 großer Text (ab 18 pt = 24 px oder ab 14 pt fett ≈ 18,7 px), UI-Grenzen und Fokusring; Information nie nur über Farbe (kein Rot/Grün- oder Blau/Orange-Paar allein); eine Akzentfarbe, sparsam (Primäraktion + Status).
 - **Materialien/Glass**: Blur/Glass nur für schwebende Navigation oder transiente Oberflächen, nie für Content (Apple Liquid Glass = Funktionsebene; Fluent Acrylic = nur Flyouts/Kontextmenüs, Mica = Fenster-Hintergrund, Smoke = Dimmen unter Modal).
@@ -52,6 +52,7 @@ Trifft eine Zeile zu, die Datei **vor dem ersten Code** lesen; mehrere Zeilen k�
 - **Primäraktion erreichbar** (Dg5dwfkizu0): Auf langen Seiten und Formularen bleibt die Aktionsleiste beim Scrollen sichtbar. Sie verdeckt weder Inhalt noch fokussierte Felder; bei geringer Höhe gilt `references/form-factors.md`.
 - **Icons beschriften** (Dg5dwfkizu0): sichtbares Label auch außerhalb der Navigation. Nur allgemein bekannte Icons (Schließen, Suche) dürfen ohne stehen, dann mit `aria-label` und Tooltip.
 - **Zuletzt verwendet** (Dg5dwfkizu0): Zuletzt geöffnete Einträge mit einem Klick wieder anbieten, wenn Nutzer oft zu denselben zurückkehren (Erkennen statt Erinnern).
+- **Nichts springt unter dem Finger** (shiv.remastered, 2026-12-24, DhVNxu9NR5E; Umsetzung laut web.dev): Sichtbarer Inhalt darf sich beim Nachladen nicht verschieben, sonst trifft der Klick das Falsche. Platz für spät ladende Banner per `min-height` oder `aspect-ratio` reservieren und nicht zuklappen, wenn nichts kommt. Cookie- und ähnliche Hinweise über die Seite legen statt einzuschieben, ohne fokussierte Felder zu verdecken. Neue Einträge in Feeds und Live-Listen kündigt ein Knopf an („2 neue Einträge“), erst der Klick fügt sie ein. Ersatzschrift per `size-adjust` und `ascent-override` an die Webschrift angleichen. Skeletons siehe `references/motion.md`.
 - **Media/Zeit**: kein Autoplay ohne Steuerung; blinkende Inhalte vermeiden. Auto-Dismiss nur für folgenlose Erfolgs-/Info-Toasts, Timer pausiert bei Hover/Fokus, Dauer wächst mit der Textlänge. Selbst schließende Toasts zeigen eine Ablauflinie, die mit dem Timer anhält, und haben kein X; das X gibt es nur bei Meldungen, die stehen bleiben. Fehler, Warnungen und Toasts mit Aktion bleiben bis zum Schließen; Wiederholungen als ×n.
 
 ## Interaktions-States (User-Pflicht: jedes Element, immer)
@@ -71,10 +72,10 @@ Jedes interaktive Element wird mit seinem **vollständigen** State-Set gebaut un
 | Datenbereiche (Liste, Tabelle, Seite) | loading (Skeleton) · empty · error · partial/offline | Empty State mit nächstem Schritt, Error State mit Retry |
 
 **Gestaltung der States**:
-- Hover subtil (Hintergrund ±4–8 % Helligkeit bzw. Overlay), Pressed deutlicher (dunkler und/oder `scale(0.97–0.98)`), Übergänge ~100–150 ms `[M]`.
+- Hover subtil (Hintergrund ±4–8 % Helligkeit bzw. Overlay), Pressed deutlicher (dunkler und/oder `scale(0.97–0.98)`), Übergänge ~100–150 ms `[M]`; Ausnahmen (Karten, ständig Genutztes) in `references/motion.md`.
 - Focus: eigener `:focus-visible`-Ring (2 px, Kontrast ≥3:1, `outline-offset` 2 px), nie nur per Hover-Stil und nie `outline: none` ohne Ersatz.
 - Disabled: reduzierte Deckkraft (~40–50 %) bzw. ausgegraute Farbe, `cursor: not-allowed`, kein Hover-Effekt; wenn unklar ist, warum es deaktiviert ist → Hinweis/Tooltip.
-- Hover nur unter `@media (hover: hover)` (Touch-Geräte bleiben sonst „hängen"); Pressed muss auch auf Touch sichtbar sein.
+- Hover nur unter `@media (hover: hover) and (pointer: fine)` (DgQVS1SR235; Touch-Geräte bleiben sonst „hängen"); Pressed muss auch auf Touch sichtbar sein.
 - States bei `prefers-contrast: more` prüfen, mit Dark Mode in Light **und** Dark.
 - In React: States über Props/Pseudo-Klassen einer Komponente zentral bauen (z.B. ein `Button` mit `variant`, `isLoading`, `disabled`), nicht pro Verwendung neu stylen.
 
