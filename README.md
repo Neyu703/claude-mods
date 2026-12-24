@@ -26,6 +26,10 @@ Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, 
 
 The previews are illustrations drawn from the real colors and texts of each mod.
 
+## personal-skills
+
+Two skills: `retro-chat`, an end-of-session retrospective that states durable insights so claude.ai memory picks them up, and `ui-ux-guidelines`, UI/UX rules for building and reviewing interfaces. The folder is generated from my config repo by `build.py`; don't edit it here.
+
 ## Install
 
 ```
@@ -33,6 +37,7 @@ The previews are illustrations drawn from the real colors and texts of each mod.
 /plugin install commit-guard --marketplace Neyu703/claude-mods
 /plugin install status-line --marketplace Neyu703/claude-mods
 /plugin install fail-sound --marketplace Neyu703/claude-mods
+/plugin install personal-skills --marketplace Neyu703/claude-mods
 ```
 
 From a shell: `claude plugin install <mod> --marketplace Neyu703/claude-mods`.

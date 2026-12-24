@@ -1,0 +1,48 @@
+Lesen bei neuem Layout, Styling, Farben und Typografie.
+
+## UI-/Visual-Design-Prinzipien (User-Wunsch 2026-12-09, Ergänzung zu den UX-Prinzipien)
+
+Recherchiert am 2026-12-09 (NN/g, Laws of UX, IxDF, Toptal, Figma). `[M]` = nur Sekundärquelle oder Faustregel. Ergänzt die Regeln zu Hierarchie, Raster, Typo und Farbe im Kern `../SKILL.md`, wiederholt sie nicht.
+
+**Fundament (NN/g):** Visuelles Design ruht auf fünf Prinzipien: **Scale, Visual Hierarchy, Balance, Contrast, Gestalt**. Hierarchie entsteht über Größe, Helligkeitswert, Farbe, Abstand und Platzierung; das Ergebnis mit Nutzern testen, nicht nur nach Gefühl beurteilen. Überall Farbe/Kontrast hochdrehen macht nichts wichtig (G2): wenige, bewusste Kontrastsprünge.
+
+**Gestalt (Gruppierung)**
+- **Proximity**: Nähe überstimmt andere Gruppierungshinweise wie gleiche Farbe oder Form (NN/g). Abstände sind das stärkste Gruppierungsmittel: Zusammengehöriges eng, Getrenntes deutlich weiter, nie gleichmäßig überall. Richtwert: 8 px zwischen Label und Feld, 32 px zwischen Abschnitten, dann braucht es keine Trennlinien (DgVo33kB_Tt).
+- **Common region**: Elemente in derselben geschlossenen Fläche (Karte, Panel, Hintergrund) wirken als Gruppe. Fläche nur setzen, wo Gruppierung nötig ist, sonst Karten in Karten (siehe Anti-KI-Look im Kern).
+- **Similarity**: gleiches Aussehen = gleiche Funktion; alle Buttons gleich, alle Links gleich. Zu viel Gleichförmigkeit schwächt die Hierarchie und versteckt Interaktives (Toptal).
+- **Continuity**: Elemente auf einer Linie oder Kurve gelten als verbunden; Ausrichtung an gemeinsamen Kanten, Stepper/Timelines nutzen das. Wenige gemeinsame Fluchtlinien pro Ansicht; eine einzelne abweichende Kante wirkt wie ein Fehler (Dg2mDu4Rx75).
+- **Closure**: unvollständige Formen werden ergänzt; Icons und Skeletons dürfen reduziert sein, abgeschnittene Listenränder signalisieren „scrollbar".
+- **Figure-ground**: Vordergrund muss sich klar vom Hintergrund trennen (Dialog über Scrim, aktive Nav-Zeile); Voraussetzung für Modals und Overlays.
+
+**Interaktives erkennbar machen**
+- **Signifiers**: Norman rät, sichtbare Hinweise (Signifier) zu betonen statt nur von Affordances zu reden. Flat Design ist nicht das Problem, aber Aktionen müssen wahrnehmbar bleiben: Kontrast, Form, Hover/Pressed (NN/g). Passt zu den Interaktions-States im Kern.
+- **Hervorhebung ragt über den Text hinaus**: Hover- und Auswahlflächen bekommen seitlich Luft, der Text bleibt auf der Fluchtlinie der Umgebung (Dg2mDu4Rx75). Scrollbar-Falle dabei: `frontend-patterns`-Skill.
+
+**Tiefe und Flächen** `[M]` (Refactoring UI, Wathan & Schoger 2018, nur aus Zusammenfassungen)
+- **Elevation**: kleine Schatten für leicht angehobene, große für schwebende Elemente; zwei Ebenen (weicher Umgebungsschatten + engerer Direktschatten), konsistente Lichtrichtung von oben. Ohne Schatten-Designsprache: Hintergrundstufen oder Rahmen statt Schatten. Dritte Ebene: feine helle Kantenlinie oben; Beispielwerte aus dem Post für Schwebendes auf Dunkel: Umgebung `0 24px 48px -12px #00000073`, Kontakt `0 2px 4px #00000099`, nicht auf jede Karte (Anti-KI-Look). Im Dark Mode gilt: je näher am Betrachter, desto hellere Fläche, statt stärkerer Schatten (shiv.remastered, 2026-12-06, DgnCFaVy5Zi). Auf farbigem Grund den Schatten im Farbton des Untergrunds tönen, Grau wirkt dort schmutzig (Dg2mDu4Rx75).
+- **Rahmen sparsam**: erst Hintergrundkontrast, Schatten oder Abstand zur Trennung, Rahmen nur subtil.
+- **Constrained scales**: Skalen für Abstand, Typo, Farbe und Schatten vorab festlegen statt Werte ad hoc zu wählen (deckt sich mit 4er-Raster und Tokens im Kern).
+- **Farbabstufungen (OKLCH)**: Hue konstant halten, Helligkeit in gleichmäßigen Schritten ändern, Chroma an den sehr hellen und sehr dunklen Enden zurücknehmen (sRGB-Grenze). Kontrast danach separat prüfen, die Skala garantiert ihn nicht.
+- **Weiche Verläufe**: Wo ein Verlauf begründet ist (z. B. Scrim über einem Bild), mehrere Zwischenstufen mit Ease-Kurve statt linear, sonst ist die Kante sichtbar (Dg2mDu4Rx75).
+- **Hierarchie-Workflow**: erst Layout und Hierarchie in Graustufen/ohne Details, dann Icons/Schatten/Farbe; großzügig starten und Weißraum zurücknehmen.
+
+**Abstände** `[M]` (designmotionhq, 2026-11-29, DgVo33kB_Tt; Werte aus dem Post, Startwerte)
+- **Drei Rollen pro Ansicht**: eng, normal, Abschnitt (8/16/32) reichen meist. Ein weiterer Wert braucht einen Grund und kommt aus der Spacing-Skala im Kern.
+- **Abstand folgt der Schriftgröße**: 16-px-Label mit 8–12 px Innenabstand, 48-px-Titel mit etwa 32 px Luft darunter.
+- **Prüfen**: Raster-Overlay über den Screenshot legen und krumme Werte (13, 15, 19 px) auf die Skala ziehen. Maßgeblich bleibt das 4er-Raster samt optischer Ausrichtung, nicht jede Kante auf 8 px.
+
+**Typografie-Zahlen** `[M]` (Community-Quellen, Startwerte, testen)
+- **Modulare Skala**: ein Verhältnis (1,2 / 1,25 / 1,333 / 1,5; Bringhurst-Tradition), etwa 5 Größen, durchhalten; Fluid-Größen per `clamp()`.
+- **Zeilenhöhe**: UI-Elemente ~1,2–1,4, Fließtext ~1,4–1,8; längere Zeilen brauchen mehr Zeilenhöhe.
+- **Vertikaler Rhythmus**: Zeilenhöhe als Abstandseinheit (16 px × 1,5 = 24 px → Abstände in Vielfachen), kompatibel mit dem 4er-Raster, wenn die Basis ein Vielfaches von 4 ist.
+- **Codes und Nummern**: Artikel-, Serien- und Ticketnummern sowie Code mit `font-variant-numeric: slashed-zero`, damit 0 und O unterscheidbar sind; die Schrift muss es unterstützen (Dg2mDu4Rx75).
+- **Hängende Anführungszeichen**: Bei großen Zitaten steht das öffnende Zeichen links außerhalb der Textkante, z. B. per negativem `text-indent`, damit alle Zeilen bündig beginnen (Dg2mDu4Rx75).
+
+**Farbverteilung** `[M]`
+- **60-30-10**: dominante neutrale Fläche ~60 %, sekundär (Panels, Nav, Text) ~30 %, Akzent (Primäraktion, Links) ~10 %; Töne/Schatten der gleichen Farbe erweitern die Palette ohne vierte Farbe. Faustregel, keine Norm. NN/g-Warnung: Lesbarkeit prüfen (UberEats: grünes Logo auf Orange flimmert).
+
+**Leserichtung und Wahrnehmung**
+- **F-Pattern** (NN/g, seit 2006, mobil wie Desktop): ohne starke Hinweise scannen Nutzer in F-Form; NN/g sieht das als Problem. Gegenmittel: aussagekräftige Überschriften, Absatzanfänge mit Schlüsselwörtern, klare Struktur (Layer-Cake-Scannen entsteht über Überschriften). Das Z-Pattern stammt nur aus Sekundärquellen `[M]`.
+- **Aesthetic-usability effect** (Kurosu/Kashimura 1995): schöne Oberflächen wirken benutzbarer und machen Nutzer bei kleinen Mängeln nachsichtiger, bei großen nicht; Ästhetik ersetzt keine Usability.
+- **Jakob's law**: Nutzer bringen Erwartungen von anderen Produkten mit; bekannte Muster nutzen, Abweichung nur mit Grund (deckt sich mit den Plattformkonventionen im Kern).
+- **Hick's law** (Hick/Hyman 1952): Entscheidungszeit wächst mit Anzahl und Komplexität der Optionen; Auswahl reduzieren, gruppieren, Standard vorwählen (deckt sich mit „Menüs ≤7" und Progressive Disclosure).
