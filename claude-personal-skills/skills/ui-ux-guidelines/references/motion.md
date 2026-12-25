@@ -63,6 +63,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 
 - **Stepper**: Erst füllt sich die Verbindungslinie, dann wird der nächste Schritt aktiv (~220 ms). (Dgz3A-WSu2P)
 - **Skeleton → Inhalt**: Bei identischen Maßen überblenden, kein Layout-Shift (ergänzt Prinzip 13). (Dgz3A-WSu2P)
+- **Optimistic Update**: Kleine, umkehrbare Aktionen (Like, Abhaken, Umsortieren) zeigen das Ergebnis sofort, bevor der Server bestätigt; schlägt es fehl, springt der Zustand sichtbar zurück und nennt den Fehler. Nicht für Zahlungen, Löschen ohne Undo oder Versand. (7706223781462674740)
 - **Erfolg bestätigen**: Zum Erfolgstext pulsiert das Element genau einmal; der Text trägt die Information. Nur bei wichtigen Aktionen, nicht bei jedem automatischen Speichern. (DfXKRDQRBS_)
 
 ### Hover, Tooltips und Austausch
@@ -95,6 +96,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DfXKRDQRBS_: Instagram-Reel charles.unemployed, 2026-11-05 (20 Animationstipps, nur im Video genannt)
 - DhLe7ZJpwJT: Instagram-Reel thedzianis, 2026-12-20 (11 Micro-Interactions, ohne Zeitwerte)
 - DhU7oQGgXsM: Instagram-Reel metic.studio_official, 2026-12-24 (Karten-Hover im Apple Store)
+- 7706223781462674740: TikTok charles.unemployed, 2026-11-09 (Design-Begriffe)
 
 ## Bewusst nicht übernommen
 

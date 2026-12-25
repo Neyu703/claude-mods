@@ -36,9 +36,12 @@ Recherchiert am 2026-12-09 (NN/g, Laws of UX, IxDF, Toptal, Figma). `[M]` = nur 
 - **Zeilenhöhe**: UI-Elemente ~1,2–1,4, Fließtext ~1,4–1,8; längere Zeilen brauchen mehr Zeilenhöhe.
 - **Vertikaler Rhythmus**: Zeilenhöhe als Abstandseinheit (16 px × 1,5 = 24 px → Abstände in Vielfachen), kompatibel mit dem 4er-Raster, wenn die Basis ein Vielfaches von 4 ist.
 - **Codes und Nummern**: Artikel-, Serien- und Ticketnummern sowie Code mit `font-variant-numeric: slashed-zero`, damit 0 und O unterscheidbar sind; die Schrift muss es unterstützen (Dg2mDu4Rx75).
+- **Zahlen mit festen Ziffernbreiten**: Beträge in Spalten und Werte, die sich live ändern (Summen, Zähler, Timer), mit `font-variant-numeric: tabular-nums`, sonst wackeln Stellen und Komma (charles.unemployed, 2026-11-09, TikTok 7706223781462674740).
+- **Kein Einzelwort in der letzten Zeile**: Überschriften und kurze Texte mit `text-wrap: balance`, Absätze mit `text-wrap: pretty`; Browser ohne Unterstützung ignorieren das und umbrechen wie bisher (charles.unemployed, 2026-11-09, TikTok 7706223781462674740).
 - **Hängende Anführungszeichen**: Bei großen Zitaten steht das öffnende Zeichen links außerhalb der Textkante, z. B. per negativem `text-indent`, damit alle Zeilen bündig beginnen (Dg2mDu4Rx75).
 
 **Farbverteilung** `[M]`
+- **Getönte Neutralfarben**: Grautöne bekommen einen Hauch Farbe aus der Palette (in OKLCH sehr niedriges Chroma, gleicher Hue), damit sie gewählt statt voreingestellt wirken; Kontrast danach prüfen (charles.unemployed, 2026-11-09, TikTok 7706223781462674740).
 - **60-30-10**: dominante neutrale Fläche ~60 %, sekundär (Panels, Nav, Text) ~30 %, Akzent (Primäraktion, Links) ~10 %; Töne/Schatten der gleichen Farbe erweitern die Palette ohne vierte Farbe. Faustregel, keine Norm. NN/g-Warnung: Lesbarkeit prüfen (UberEats: grünes Logo auf Orange flimmert).
 
 **Leserichtung und Wahrnehmung**
