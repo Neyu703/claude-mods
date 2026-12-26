@@ -1,5 +1,25 @@
 {
   "name": "fail-sound",
-  "version": "0.4.0",
-  "description": "Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast whenever a command fails. Silent from 10 pm to 6 am."
+  "version": "0.5.0",
+  "description": "Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast whenever a command fails. You set the weekdays and hours with sound.",
+  "userConfig": {
+    "days": {
+      "type": "string",
+      "title": "Days with sound",
+      "description": "Weekdays such as mon-fri or mon, wed, sat. On other days only the toast shows.",
+      "default": "mon-sun"
+    },
+    "from": {
+      "type": "string",
+      "title": "Sound from",
+      "description": "Local time such as 06:00.",
+      "default": "06:00"
+    },
+    "to": {
+      "type": "string",
+      "title": "Sound until",
+      "description": "Local time such as 22:00. Earlier than the start means the next morning, the same time means all day.",
+      "default": "22:00"
+    }
+  }
 }
