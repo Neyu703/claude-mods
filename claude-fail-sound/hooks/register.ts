@@ -3,10 +3,18 @@ import type { Register } from 'claude-code'
 const SOUNDS = ['fahhh', 'vine-boom', 'bruh', 'windows-error', 'sad-trombone', 'metal-pipe', 'oof'] as const
 const COMMAND_TOOLS = new Set(['Bash', 'PowerShell'])
 const COOLDOWN_MS = 1500
+const FIRST_LOUD_HOUR = 6
+const FIRST_QUIET_HOUR = 22
 
 const TOASTS = ['💥 BOOM', '🔩 Clang!', '☠️ Command failed', '🧨 Nope.']
 
 const pickRandom = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]
+
+/** Sounds play from 6:00 to 21:59 local time; at night the toast alone is the signal. */
+const isLoudHour = (timestamp: number): boolean => {
+  const hour = new Date(timestamp).getHours()
+  return hour >= FIRST_LOUD_HOUR && hour < FIRST_QUIET_HOUR
+}
 
 export const register: Register = on => {
   let lastPlayedAt = 0
@@ -24,6 +32,9 @@ export const register: Register = on => {
     lastPlayedAt = now
 
     $.ui.toast(pickRandom(TOASTS))
+    if (!isLoudHour(now)) {
+      return ran
+    }
     const asset = `sounds/${pickRandom(SOUNDS)}.mp3`
     // $.audio.play has no player on Windows terminals and resolves silently,
     // so play the file through the OS instead (not awaited: don't delay the result).
