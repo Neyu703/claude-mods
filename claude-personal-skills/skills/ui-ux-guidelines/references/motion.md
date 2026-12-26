@@ -6,6 +6,7 @@ Lesen bei Animation, Übergängen, Gesten, Drag-and-drop, Ladezuständen und Fee
 - **Zeiten** (Orientierung): Mikrofeedback ≤100 ms; übliche Übergänge 150–300 ms `[M]`; längere Wege dauern länger. Dropdowns 150–250 ms, Ausblenden etwa 20–30 % kürzer als Einblenden (20 % aus DfXKRDQRBS_, übrige Werte aus DgJO_e6tVkF).
 - **Easing**: ease-out rein und raus, raus kürzer; nie ease-in, weil es träge startet (DgQVS1SR235); ease-in-out für Bewegung/Größenänderung im Bild, linear nur für Spinner/Fortschritt. Kein Bounce bei Alltagselementen wie Dialogen und Menüs, höchstens bei seltenen Erfolgsmomenten (DgJO_e6tVkF).
 - **Eigene Kurven**: Wirkt eine eingebaute Kurve lasch, eine `cubic-bezier()` als Token nehmen: für Bewegung im Bild z. B. `(0.645, 0.045, 0.355, 1)` (DgQVS1SR235), für Hover z. B. `(0, 0, 0.5, 1)` (DhU7oQGgXsM).
+- **Federn**: Was man ziehen oder werfen kann, bewegt sich mit einer Feder statt mit fester Dauer. Standard ohne Überschwingen, in Motion `type: "spring", bounce: 0, duration: 0.3–0.4`; leichtes Überschwingen (`bounce` um 0,2) nur, wenn der Nutzer selbst Schwung gegeben hat. (apple-design)
 - **Sofort statt animiert** (DgQVS1SR235): Was die Pfeiltasten bewegen (Auswahl in Menü, Liste, Befehlspalette), springt ohne Übergang. In ständig genutzten Listen bleibt der Hover-Zustand sichtbar, wechselt aber ohne Übergang.
 - **Reduced Motion** (`prefers-reduced-motion: reduce`): nur Fades statt Slide/Zoom/Blur, oder aus.
 - **Flüssigkeit**: Ziel 60 fps, dafür bevorzugt `transform` und `opacity` animieren. Die im Post genannten 24 fps sind höchstens die Untergrenze. (Dg2mDu4Rx75) Zittert eine Animation sichtbar, `will-change: transform` nur an diesem Element und nur für ihre Dauer setzen (DgQVS1SR235); laut MDN letztes Mittel, weil es dauerhaft Speicher belegt.
@@ -23,7 +24,7 @@ Prüfpflicht siehe Kern. Grundlage sind „19 Principles of UX & Animation“, N
 6. **Morph** verbindet Zustände wie Button, Spinner und Häkchen bei stabiler Breite. Auf/Zu-Symbole drehen sich, statt gegen ein zweites Icon zu tauschen: Plus um 45° zum ×, Pfeil um 180°; dazu `aria-expanded` am Auslöser (Plus zu × aus DhLe7ZJpwJT).
 7. **Scroll snap** bevorzugt proximity. Bei mandatory jedes Kind ausrichten. Feste Header über scroll-padding oder scroll-margin berücksichtigen.
 8. **Squash and stretch** vermittelt Gewicht. In Geschäftsanwendungen höchstens dezent einsetzen, z. B. den Knopf eines Schalters unterwegs um 12 % strecken und dabei schmaler machen, sodass die Fläche gleich bleibt (DfXKRDQRBS_).
-9. **Rubber banding** dämpft Gesten am Rand und federt zurück. overscroll-behavior bewusst wählen.
+9. **Rubber banding** dämpft Gesten am Rand und federt zurück. overscroll-behavior bewusst wählen. Der Widerstand wächst, je weiter man über den Rand zieht (apple-design).
 10. **Labor illusion** bedeutet hier ausschließlich echte Verarbeitungsschritte sichtbar zu machen. Keine künstliche Wartezeit.
 11. **Doherty threshold** legt schnelle Antworten nahe. Bei mehr als etwa 400 ms sofort Feedback geben, ab zehn Sekunden ein voraussichtliches Ende anzeigen.
 12. **Anticipation** kündigt eine Aktion kurz an, ohne die Reaktion zu verzögern.
@@ -31,9 +32,9 @@ Prüfpflicht siehe Kern. Grundlage sind „19 Principles of UX & Animation“, N
 14. **Fitts’s law** begünstigt große, nahe Ziele. Kleine Kanten und Bedienabstände prüfen, Trefferfläche durch Padding vergrößern.
 15. **Von Restorff effect** hebt eine einzige Primäraktion in konsistenter Umgebung hervor.
 16. **Change blindness** vermeiden. Status und Fehler nahe am Fokus zeigen, konkurrierende Wechsel verhindern.
-17. **Interruptible motion** übernimmt aktuellen Wert und Gestengeschwindigkeit. Bei Federanimationen können Eigenschaften zeitversetzt enden. Solange der Nutzer etwas festhält, folgt es dem Zeiger direkt ohne Übergang; animiert wird erst nach dem Loslassen (DfXKRDQRBS_).
+17. **Interruptible motion** übernimmt aktuellen Wert und Gestengeschwindigkeit. Bei Federanimationen können Eigenschaften zeitversetzt enden. Solange der Nutzer etwas festhält, folgt es dem Zeiger direkt ohne Übergang; animiert wird erst nach dem Loslassen (DfXKRDQRBS_). Eingaben sind während eines Übergangs nie gesperrt: Wer ein Menü schließt, während es noch aufgeht, sieht es sofort vom sichtbaren Stand aus zurücklaufen (DgTFLQespZg). Für einfache Menüs reicht dafür eine CSS-Transition, `@keyframes` springen; Gesten brauchen eine Feder, die die Geschwindigkeit mitnimmt `[M]`.
 18. **Peak-end rule** bei abgeschlossenen Abläufen beachten. Besonders Fehler, Wartezeiten und Abschluss gestalten.
-19. **Fling** überträgt Gestengeschwindigkeit und bremst aus. Beim Wegwischen neben Distanz auch Geschwindigkeit berücksichtigen.
+19. **Fling** überträgt Gestengeschwindigkeit und bremst aus. Beim Wegwischen neben Distanz auch Geschwindigkeit berücksichtigen. Ein schneller kurzer Wisch kommt weiter als ein langsamer langer (DgTFLQespZg): Einrasten am Ziel, das dem hochgerechneten Endpunkt am nächsten liegt, nicht dem Loslasspunkt. Endpunkt = Position + (v / 1000) · d / (1 − d), v in px/s, d etwa 0,998, straffer 0,99; die Feder startet mit derselben Geschwindigkeit (apple-design).
 
 ## Micro-Interactions aus Posts (vom User zum Lernen geschickt)
 
@@ -58,6 +59,12 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 
 - **Hold-to-confirm**: Nur für folgenschwere Aktionen; eine Füllung zeigt den Fortschritt (~1,2 s), Loslassen bricht ab. Tastatur-/Einzelklick-Alternative nötig; Undo bleibt erste Wahl. (Dgz3A-WSu2P)
 - **Kontext-Toolbar**: An den Grenzen der Textauswahl verankert, per Tastatur erreichbar. Auf Touch den Konflikt mit dem Auswahlmenü des Systems beachten. (Dgz3A-WSu2P)
+
+### Gesten
+
+- **Greifen**: Das Element bleibt genau dort am Finger, wo man es gegriffen hat, und springt nicht mit der Mitte dorthin. `setPointerCapture` hält die Geste, auch wenn der Zeiger das Element verlässt. Ziehen beginnt erst nach etwa 10 px, damit ein Tippen ein Tippen bleibt. (apple-design)
+- **Drücken und Loslassen**: Die Rückmeldung kommt beim Drücken, die Aktion erst beim Loslassen; wer vorher wegzieht, bricht ab. Doppeltippen nur dort, wo es gebraucht wird, weil es jedes einfache Tippen verzögert. (apple-design)
+- **Haptik und Ton**: Nur bei bedeutsamen Momenten (Erfolg, Fehler, Einrasten) und im selben Moment wie die sichtbare Änderung, nie als einziges Signal. (apple-design)
 
 ### Feedback und Laden
 
@@ -94,6 +101,8 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - Dg2mDu4Rx75: Instagram-Reel charles.unemployed, 2026-12-12 (17 Polish-Tipps)
 - DgJO_e6tVkF: Instagram-Reel theecommguy, 2026-11-25 (10 Motion-Tipps)
 - DgdtYwuCZlV: Instagram-Reel ariakitjs, 2026-12-02 (Hover-Menüs; die 50 ms sind der Wert des Posts, die genannten Studien sind dort nicht belegt)
+- DgTFLQespZg: Instagram-Reel anthonyalxnder, 2026-11-28 (Apple-Regeln für KI-gebaute Apps, zeigt drei von acht)
+- apple-design: Skill von Emil Kowalski (GitHub `emilkowalski/skills`, MIT), gelesen 2026-12-26; nicht von Apple, fasst WWDC-Vorträge zusammen, Werte nicht gegen Apple geprüft
 - DgQVS1SR235: Instagram-Reel charles.unemployed, 2026-11-27 (20 Animationstipps)
 - DfXKRDQRBS_: Instagram-Reel charles.unemployed, 2026-11-05 (20 Animationstipps, nur im Video genannt)
 - DhLe7ZJpwJT: Instagram-Reel thedzianis, 2026-12-20 (11 Micro-Interactions, ohne Zeitwerte)
@@ -115,3 +124,5 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - Einzeln rollende Buchstaben und einlaufende Farbfläche im Button: Deko, der Text ist währenddessen kaum lesbar. (DhLe7ZJpwJT)
 - Ring, der dem Mauszeiger folgt: Deko, nur Maus. (DhLe7ZJpwJT)
 - Pose to pose und Overall appeal: keine umsetzbare Regel. (DfphRvFBx54)
+- Systemschrift als Standard: widerspricht der Schriftregel im Anti-KI-Look; nur bei internen Tools. (apple-design)
+- Unschärfe beim Ein- und Ausblenden von Glasflächen animieren: teuer beim Rendern, Fade und Skalierung reichen. (apple-design)

@@ -111,7 +111,7 @@ Bei UI-Arbeit in jedem Projekt alle Prinzipien prüfen, auch im Beruf, außer de
 - Breakpoints = Material-WSC (600/840/1200/1600) + Container Queries für Komponenten; Höhen-Query `(max-height: 480px)`; `dvh`/`svh` statt `100vh`. Bildschirmfüllende Bereiche mit `svh`, weil `dvh` beim Ein- und Ausblenden der Browserleiste springt (Dg2mDu4Rx75).
 - Interaktion: Targets ≥44 px unter `(pointer: coarse)`; alle States laut Abschnitt **Interaktions-States**.
 - Motion: Zeiten, Easing und Reduced Motion laut `references/motion.md`.
-- Glass: `backdrop-filter: blur()` + halbtransparent nur für Sticky-Header/Nav/Popover, mit Fallback-Hintergrund.
+- Glass: `backdrop-filter: blur()` + halbtransparent nur für Sticky-Header/Nav/Popover, mit Fallback-Hintergrund. Bei `prefers-reduced-transparency: reduce` deckend ohne Blur. Nie zwei helle Glasflächen übereinander. Text darauf kräftiger statt grau. Unter schwebenden Leisten darf eine weiche Verlaufskante die harte Trennlinie ersetzen (Emil Kowalski, Skill `apple-design`).
 - Bilder: `srcset`/`<picture>`, `aspect-ratio`, `object-fit: cover`, Lazy Loading; Icons als SVG aus einer Icon-Familie.
 - Öffentliche Seiten: `<title>`, Meta-Description und Vorschaubild (`og:title`, `og:description`, `og:image`) setzen (charles.unemployed, 2026-12-12, Dg2mDu4Rx75).
 - Semantisches HTML/ARIA, Labels an allen Feldern, Fehler per `aria-describedby` am Feld.
