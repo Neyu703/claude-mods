@@ -14,6 +14,8 @@ Symptom → cause → fix.
 
 - **Animation snaps or jumps:** animate `padding`/`transform`, not `justify-content`, grid `fr` units or margin hacks. Wire chevron/drawer rotations on both onOpen and onClose.
 - **Double scrollbar:** before giving a container `overflow: auto`, check that no descendant already scrolls.
+- **Page jumps sideways when a dialog opens:** `overflow: hidden` on `html` locks the page but removes the scrollbar (about 15 px on Windows). Set `scrollbar-gutter: stable` on `html`; without it, pad the page and every `position: fixed` bar by `innerWidth - documentElement.clientWidth` while the dialog is open. `showModal()` alone does not lock the page. (ctrlv.code, 2026-12-09, DgtsoFSh_rj)
+- **Page scrolls behind a sheet on phones:** `overscroll-behavior: contain` on the scrolling part of the sheet stops the chain at its end. If iOS still slides, pin `body` with `position: fixed; top: -<scrollY>px; width: 100%` and restore the position on close without smooth scrolling. (DgtsoFSh_rj)
 - **Asymmetric space beside a collapsed child** (`grid-template-rows: 0fr`, `max-height: 0`): the flex container's `gap` to that child stays. Zero the `gap` in the collapsed state and add `gap` to the `transition`.
 - **Ring that must stay apart from an existing border:** `box-shadow` always paints flush from the box edge. Use an absolutely positioned `::after` with only a `border` and `inset: -Npx`.
 - **Restored scroll position is wrong:** `element.scrollTop = X` animates under `scroll-behavior: smooth`, and a scroll listener saves the intermediate values. Set `element.style.scrollBehavior = "auto"` around the assignment, then restore the previous inline value.
