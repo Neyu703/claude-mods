@@ -70,6 +70,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 
 - **Tooltip-Folge**: Ist ein Tooltip offen, erscheint der nächste ohne Verzögerung und ohne Animation. (DgQVS1SR235)
 - **Hover ohne Flackern**: Rutscht das Element beim Hover unter dem Zeiger weg, flackert es. Der Hover liegt deshalb auf einem ruhenden Elternelement, bewegt wird das Kind. (DgQVS1SR235)
+- **Weg zum Untermenü**: Solange der Zeiger auf ein per Hover geöffnetes Untermenü, Navigationsmenü oder eine Hover-Card zusteuert, bleibt es offen und nichts anderes reagiert. Geschützt ist die konvexe Hülle aus Zeigerposition und allen vier Ecken der Fläche, bei jeder Bewegung neu berechnet; so ist jeder gerade Weg sicher, egal wohin die Fläche aufgeht. Verlässt der Zeiger die Hülle, wechselt das Menü sofort; bleibt er darin stehen, reagiert der Eintrag darunter nach etwa 50 ms. Keine pauschale Schließverzögerung (~500 ms, wirkt träge) und kein Dreieck nur zu den zwei nächsten Ecken (Eintrag darunter bleibt tot, manche Wege liegen außerhalb). Zuerst prüfen, ob die Menü-Bibliothek das schon kann. Klick, Tastatur und Touch öffnen dasselbe Menü ohne Hover. (DgdtYwuCZlV)
 - **Karten-Hover**: Klickbare Produkt- oder Übersichtskarten heben sich kaum merklich: `scale(1.01)`, Schatten von `2px 4px 12px` mit 8 % auf `2px 4px 16px` mit 16 % Schwarz, 300 ms mit der Hover-Kurve oben (Werte im CSS von apple.com/store geprüft, 2026-12-24). `:focus-within` bekommt denselben Effekt. Nicht für dichte Arbeitslisten. (DhU7oQGgXsM)
 - **Unterstrich mit Richtung**: Bei Navigations-Links ohne festen Unterstrich läuft er bei Hover und Fokus von links ein und nach rechts hinaus. Links im Fließtext bleiben immer unterstrichen (Kern). (DhLe7ZJpwJT)
 - **Pfeil im Haupt-Button**: Nur auf Marketing-Seiten und nur an der Primäraktion darf der Pfeil beim Hover nach rechts hinauslaufen, während von links ein neuer nachkommt, oder leicht nach oben kippen. (DhLe7ZJpwJT)
@@ -92,6 +93,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DfphRvFBx54: Instagram-Reel charles.unemployed, 2026-11-12 (Disney-Prinzipien und Laws of UX)
 - Dg2mDu4Rx75: Instagram-Reel charles.unemployed, 2026-12-12 (17 Polish-Tipps)
 - DgJO_e6tVkF: Instagram-Reel theecommguy, 2026-11-25 (10 Motion-Tipps)
+- DgdtYwuCZlV: Instagram-Reel ariakitjs, 2026-12-02 (Hover-Menüs; die 50 ms sind der Wert des Posts, die genannten Studien sind dort nicht belegt)
 - DgQVS1SR235: Instagram-Reel charles.unemployed, 2026-11-27 (20 Animationstipps)
 - DfXKRDQRBS_: Instagram-Reel charles.unemployed, 2026-11-05 (20 Animationstipps, nur im Video genannt)
 - DhLe7ZJpwJT: Instagram-Reel thedzianis, 2026-12-20 (11 Micro-Interactions, ohne Zeitwerte)
