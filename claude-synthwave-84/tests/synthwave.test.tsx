@@ -1,9 +1,12 @@
 import type { ThemeSetArgs } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
+
+const TYPED = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
 const WORK_DIR = 'C:\\Users\\h.nguyen\\.claude-work'
 
-function stubEngine(on: Parameters<Parameters<typeof test>[1]>[1], env: { dir?: string } = {}, stored = new Map<string, unknown>()): ThemeSetArgs[] {
+function stubEngine(on: Parameters<TestBody>[1], env: { dir?: string } = {}, stored = new Map<string, unknown>()): ThemeSetArgs[] {
   const themes: ThemeSetArgs[] = []
   on('store.get', (_, e) => ({ value: stored.get(e.key) }))
   on('store.set', (_, e) => {
@@ -13,6 +16,7 @@ function stubEngine(on: Parameters<Parameters<typeof test>[1]>[1], env: { dir?: 
   })
   on('env.get', () => ({ value: env.dir }))
   on('command.run', () => ({ text: '' }))
+  on('session.surfaces', () => ({ value: ['desktop'] }))
   on('command.register', () => ({ value: { command: 'synthwave' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('theme.set', (_, e) => {
@@ -32,9 +36,9 @@ test('/synthwave rejects an unknown mode and accepts a known one', async ($, on)
   stubEngine(on)
   await $.session.start(START)
 
-  expect((await $.command.run({ command: 'synthwave', args: 'disco' })).text).toMatch(/Unknown/)
-  expect((await $.command.run({ command: 'synthwave', args: 'subtle' })).text).toBe('Synthwave: subtle')
-  expect((await $.command.run({ command: 'synthwave', args: 'off' })).text).toBe('Synthwave: off')
+  expect((await $.command.run({ command: 'synthwave', args: 'disco', ...TYPED })).text).toMatch(/Unknown/)
+  expect((await $.command.run({ command: 'synthwave', args: 'subtle', ...TYPED })).text).toBe('Synthwave: subtle')
+  expect((await $.command.run({ command: 'synthwave', args: 'off', ...TYPED })).text).toBe('Synthwave: off')
 })
 
 test('private instance defaults to the pink palette', async ($, on) => {
@@ -60,7 +64,7 @@ test('a palette pick is stored per instance and leaves the other alone', async (
   const themes = stubEngine(on, env, stored)
   await $.session.start(START)
 
-  expect((await $.command.run({ command: 'synthwave', args: 'palette ozean' })).text).toBe('Palette: Ozean')
+  expect((await $.command.run({ command: 'synthwave', args: 'palette ozean', ...TYPED })).text).toBe('Palette: Ozean')
   expect(stored.get('palette:work')).toBe('ozean')
   expect(stored.has('palette:private')).toBe(false)
   expect(themes.at(-1)?.colors?.label).toBe("Synthwave '84 · Ozean")
@@ -83,8 +87,8 @@ test('/synthwave palette rejects an unknown id', async ($, on) => {
   stubEngine(on, {}, stored)
   await $.session.start(START)
 
-  expect((await $.command.run({ command: 'synthwave', args: 'palette neon' })).text).toMatch(/Unknown palette/)
-  expect((await $.command.run({ command: 'synthwave', args: 'palette' })).text).toMatch(/Unknown palette/)
+  expect((await $.command.run({ command: 'synthwave', args: 'palette neon', ...TYPED })).text).toMatch(/Unknown palette/)
+  expect((await $.command.run({ command: 'synthwave', args: 'palette', ...TYPED })).text).toMatch(/Unknown palette/)
   expect(stored.has('palette:private')).toBe(false)
 })
 
@@ -100,7 +104,7 @@ test('/palette opens the pane, whose row click saves the pick', async ($, on) =>
   const themes = stubEngine(on, {}, stored)
   await $.session.start(START)
 
-  expect((await $.command.run({ command: 'palette', args: '' })).text).toBe('Palette')
+  expect((await $.command.run({ command: 'palette', args: '', ...TYPED })).text).toBe('Palette')
 
   const ui = await $.ui.mount({ ...PALETTE, surface: 'desktop' })
   expect(await ui.find({ type: 'Button', key: 'amber' })).toBeDefined()

@@ -4,7 +4,7 @@ My Claude Code mods in one repository, one folder per mod, each with its own `.c
 
 ## synthwave-84
 
-Synthwave '84 look for the Claude UI: neon message bubbles and tool cards, red frames for failed output, and notification chimes. Details in [its README](claude-synthwave-84/README.md).
+Synthwave '84 look for the Claude UI: neon message bubbles and tool cards, red frames for failed output, notification chimes, and a synthwave scene behind the conversation on the phone. Details in [its README](claude-synthwave-84/README.md).
 
 ![Synthwave '84 preview](claude-synthwave-84/docs/preview.svg)
 

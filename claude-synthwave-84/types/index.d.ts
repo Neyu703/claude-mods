@@ -5,8 +5,16 @@ export type CallLabel = {
   label: string
 }
 
+export type Mode = 'full' | 'subtle' | 'off'
+
+// What the drawings depend on besides the palette.
+export type View = {
+  mode: Mode
+  isMobile: boolean
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    'synthwave-84': { labels: Shaped<CallLabel[]>; palette: Shaped<string> }
+    'synthwave-84': { labels: Shaped<CallLabel[]>; palette: Shaped<string>; view: Shaped<View> }
   }
 }

@@ -17,6 +17,12 @@ Dark mode comes in eight palettes: Synthwave Pink, Giftgrün (toxic green), Ozea
 - `/synthwave palette <id>` sets one directly (`synthwave`, `gift`, `ozean`, `amber`, `blutrot`, `violett-eis`, `cyber-gelb`, `plasma`).
 - The pick is stored per instance and does not change the other one. The work instance is detected by `CLAUDE_CONFIG_DIR` ending in `.claude-work`; it defaults to Giftgrün with dark green surfaces, every other setup to Synthwave Pink. An unknown stored value falls back to that default.
 
+## Mobile
+
+With a phone attached to a session, the backdrop becomes a synthwave scene: a striped sun, mountains and a neon grid. An open desktop app keeps its gradient. Scene and frames follow the chosen palette. In `full` mode the phone also gets framed messages and tool cards (with running, done or failed), a neon prompt hint and a thin horizon line above the prompt. `subtle` shows the scene only, `off` nothing.
+
+What the phone does not get, because the mobile app draws no theme styles: glow, chosen corner radius, type size and family, bubble backgrounds, and the notification chimes. The scene may stand still where the app does not animate it.
+
 ## Install
 
 At the prompt of a terminal session:

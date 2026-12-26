@@ -1,8 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeMessageRule, ThemeSetArgs, ThemeSound, ThemeStyle, Timer } from 'claude-code'
 
-import type { CallLabel } from '../types'
+import type { CallLabel, Mode } from '../types'
 import { makeColors } from './make-colors.js'
+import { drawHorizon, drawScene, frameColorsOf, sceneColorsOf } from './scene'
 
 // Synthwave '84 palette.
 const PINK = '#ff7edb'
@@ -27,6 +28,10 @@ const BACKDROP = {
     },
   },
 } as const
+
+// With a phone attached the backdrop becomes a scene a hook draws; no veil over it.
+const SCENE_NAME = 'synthwave-sun'
+const MOBILE_BACKDROP = { backdrop: { scene: SCENE_NAME, glass: false } } as const
 
 const bubble: ThemeMessageRule = { radius: 10, padding: 14, borderWidth: 1 }
 const text = { Text: { fontSize: 15, lineHeight: 24 }, Heading: { color: 'text-accent' } } as const
@@ -334,6 +339,50 @@ function lookOf(palette: Palette): ReturnType<typeof makeLook> {
   return made
 }
 
+const scenes = new Map<string, string>()
+
+// Built on first use, once per palette.
+function sceneFor(palette: Palette): string {
+  const known = scenes.get(palette.id) ?? drawScene(sceneColorsOf(palette))
+  scenes.set(palette.id, known)
+
+  return known
+}
+
+// What the desktop app draws while the backdrop is a scene: BACKDROP's gradient again,
+// with the colors its palette names stand for.
+function drawGradient(palette: Palette): string {
+  const { theme } = lookOf(palette)
+  const css = (mode: 'light' | 'dark'): string => {
+    const inputs: Readonly<Record<string, string | undefined>> = { ...theme.inputs[mode] }
+    const isDark = mode === 'dark'
+    const colors: Readonly<Record<string, string | undefined>> = {
+      'surface-0': inputs[isDark ? 'gray-900' : 'gray-20'],
+      'surface-1': inputs[isDark ? 'gray-850' : 'gray-10'],
+      'bg-accent': inputs[isDark ? 'role-accent-800' : 'role-accent-100'],
+    }
+
+    return BACKDROP.backdrop.gradient.stops.map((stop, index) => `.s${index}{stop-color:${colors[stop.color]}}`).join('')
+  }
+  const stops = BACKDROP.backdrop.gradient.stops.map((stop, index) => `<stop class="s${index}" offset="${stop.at}"/>`).join('')
+
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">' +
+    `<style>${css('dark')}@media (prefers-color-scheme: light){${css('light')}}</style>` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient></defs>` +
+    '<rect width="1" height="1" fill="url(#g)"/></svg>'
+  )
+}
+
+const gradients = new Map<string, string>()
+
+function gradientFor(palette: Palette): string {
+  const known = gradients.get(palette.id) ?? drawGradient(palette)
+  gradients.set(palette.id, known)
+
+  return known
+}
+
 // Notification chimes only: when Claude is done, needs an answer, or failed.
 // No ambience and no per-tool ticks. The desktop app plays them once the title-bar speaker is on.
 const SOUND: ThemeSound = {
@@ -361,8 +410,6 @@ const SOUND: ThemeSound = {
     compact: { layers: [{ wave: 'bell', notes: ['G5'], release: 0.6, gain: 0.18 }] },
   },
 }
-
-type Mode = 'full' | 'subtle' | 'off'
 
 const MODES: readonly Mode[] = ['full', 'subtle', 'off']
 const MODE_ALIASES: Readonly<Record<string, Mode>> = { voll: 'full', dezent: 'subtle', aus: 'off', an: 'full', on: 'full' }
@@ -407,10 +454,23 @@ async function readPalette($: EngineInterface, instance: Instance): Promise<Pale
 let appliedPaletteId: string | undefined
 let appliedMode: Mode | undefined
 
-// Sets the look, dropping sound and then style if this build refuses them.
+// Mode and attached phone, so the drawings redraw at once when either changes; the palette
+// is in paletteChoice. Change the tag when the shape changes, so a reload declines the old one.
+const view = atom({ plugin: 'synthwave-84', key: 'view' } as const, { mode: 'full', isMobile: false }, { shape: 'view-1' })
+
+// The full look, then without sound, then without style, for builds that refuse them.
+function fallbacks(look: ThemeSetArgs): readonly ThemeSetArgs[] {
+  const { sound: _sound, ...withoutSound } = look
+
+  return [look, withoutSound, { colors: look.colors, backdrop: look.backdrop }]
+}
+
+// Sets the look. With a phone attached the scene comes first; a build that refuses it
+// ends up with the desktop look.
 async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Promise<void> {
   appliedPaletteId = palette.id
   appliedMode = mode
+  await update($, view, current => ({ ...current, mode }))
 
   if (mode === 'off') {
     await $.theme.clear()
@@ -418,13 +478,13 @@ async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Prom
     return
   }
 
-  const full = lookFor(palette, mode)
-  const { sound: _sound, ...withoutSound } = full
-  const attempts: readonly ThemeSetArgs[] = [full, withoutSound, { colors: lookOf(palette).theme, ...BACKDROP }]
+  const look = lookFor(palette, mode)
+  const { isMobile } = await read($, view)
+  const attempts = [...(isMobile ? fallbacks({ ...look, ...MOBILE_BACKDROP }) : []), ...fallbacks(look)]
 
-  for (const look of attempts) {
+  for (const attempt of attempts) {
     try {
-      await $.theme.set(look)
+      await $.theme.set(attempt)
 
       return
     } catch (error) {
@@ -477,6 +537,36 @@ function startSync($: EngineInterface): void {
   })
 }
 
+async function hasMobile($: EngineInterface): Promise<boolean> {
+  return (await $.session.surfaces()).includes('mobile')
+}
+
+// Switches the backdrop when the first phone joins or the last one leaves.
+async function followMobile($: EngineInterface, isMobile: boolean): Promise<void> {
+  if ((await read($, view)).isMobile === isMobile) {
+    return
+  }
+
+  const palette = await readPalette($, activeInstance)
+  const mode = parseMode(await $.store.get(MODE_KEY)) ?? 'full'
+  await update($, view, () => ({ mode, isMobile }))
+  await update($, paletteChoice, () => palette.id)
+
+  if (mode !== 'off') {
+    await applyMode($, palette, mode)
+  }
+}
+
+// Frames and accents are drawn on mobile in full mode only.
+async function isDecorated($: EngineInterface, surface: string): Promise<boolean> {
+  return surface === 'mobile' && (await read($, view)).mode === 'full'
+}
+
+// The palette in force, as the drawings read it.
+async function shownPalette($: EngineInterface): Promise<Palette> {
+  return findPalette(await read($, paletteChoice)) ?? defaultPalette(activeInstance)
+}
+
 function paletteList(): string {
   return PALETTES.map(palette => palette.id).join(', ')
 }
@@ -525,6 +615,8 @@ export const register: Register = on => {
     })
     await $.command.register({ name: 'palette', description: 'Pick the color palette for this instance' })
     await update($, paletteChoice, () => palette.id)
+    const isMobile = await hasMobile($)
+    await update($, view, current => ({ ...current, isMobile }))
     await applyMode($, palette, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
     startSync($)
     // Clears the entry earlier versions left; the engine keeps it across reloads.
@@ -630,6 +722,160 @@ export const register: Register = on => {
 
     return next(e)
   })
+
+  on('session.attach', { surface: 'mobile' }, async ($, e, next) => {
+    await followMobile($, true)
+
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
+  on('session.detach', async ($, e, next) => {
+    const result = await next(e)
+
+    // A session that ends needs no new look.
+    if (e.reason !== 'end') {
+      await followMobile($, await hasMobile($))
+    }
+
+    return result
+  }).catch(($, e, next) => next(e))
+
+  // The scene for the phone; an open desktop keeps its gradient.
+  on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
+    if (e.props.plugin !== 'synthwave-84' || e.props.scene !== SCENE_NAME) {
+      return next(e)
+    }
+
+    if (e.surface === 'mobile') {
+      const { Svg } = $.ui.resolve(e)
+      const scene = sceneFor(await shownPalette($))
+
+      return <Svg source={scene} alt="Striped synthwave sun setting behind mountains over a neon grid" isInteractive />
+    }
+
+    if (e.surface === 'desktop') {
+      const { Svg } = $.ui.resolve(e)
+      const gradient = gradientFor(await shownPalette($))
+
+      return <Svg source={gradient} alt="Synthwave gradient" isInteractive />
+    }
+
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
+  // The person's own prompts in a pink frame; notifications and other senders stay plain.
+  on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
+    const { origin, task, from } = e.props
+    const isOwn = (origin.kind === 'composer' || origin.kind === 'bridge' || origin.kind === 'sdk') && task === undefined && from === undefined
+
+    if (!isOwn || !(await isDecorated($, e.surface))) {
+      return next(e)
+    }
+
+    const { Box } = $.ui.resolve(e)
+
+    const { accent } = frameColorsOf(await shownPalette($))
+
+    return (
+      <Box borderStyle="round" borderColor={accent} paddingX={1}>
+        {await next(e)}
+      </Box>
+    )
+  }).catch(($, e, next) => next(e))
+
+  on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
+    if (!(await isDecorated($, e.surface))) {
+      return next(e)
+    }
+
+    const { Box } = $.ui.resolve(e)
+
+    const { secondary } = frameColorsOf(await shownPalette($))
+
+    return (
+      <Box borderStyle="round" borderColor={secondary} paddingX={1}>
+        {await next(e)}
+      </Box>
+    )
+  }).catch(($, e, next) => next(e))
+
+  // A card per call with its state. Never red: the failed output already has the red frame.
+  on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
+    if (!(await isDecorated($, e.surface))) {
+      return next(e)
+    }
+
+    const { Box, Text } = $.ui.resolve(e)
+    const { isInterrupted, isRunning, isErrored } = e.props
+    const [state, color] = isInterrupted ? ['stopped', 'warning'] : isRunning ? ['running…', 'subtle'] : isErrored ? ['failed', 'error'] : ['done', 'success']
+
+    const { secondary } = frameColorsOf(await shownPalette($))
+
+    return (
+      <Box flexDirection="column" borderStyle="round" borderColor={secondary} paddingX={1}>
+        {await next(e)}
+        <Text color={color}>{state}</Text>
+      </Box>
+    )
+  }).catch(($, e, next) => next(e))
+
+  on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
+    if (!(await isDecorated($, e.surface))) {
+      return next(e)
+    }
+
+    const { Box } = $.ui.resolve(e)
+
+    const { secondary } = frameColorsOf(await shownPalette($))
+
+    return (
+      <Box borderStyle="round" borderColor={secondary} paddingX={1}>
+        {await next(e)}
+      </Box>
+    )
+  }).catch(($, e, next) => next(e))
+
+  on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {
+    if (!(await isDecorated($, e.surface))) {
+      return next(e)
+    }
+
+    const { Box } = $.ui.resolve(e)
+
+    const { secondary } = frameColorsOf(await shownPalette($))
+
+    return (
+      <Box borderStyle="round" borderColor={secondary} paddingX={1}>
+        {await next(e)}
+      </Box>
+    )
+  }).catch(($, e, next) => next(e))
+
+  on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {
+    if (e.props.hint === '' || !(await isDecorated($, e.surface))) {
+      return next(e)
+    }
+
+    const { Text } = $.ui.resolve(e)
+
+    return <Text color="claude">{e.props.hint}</Text>
+  }).catch(($, e, next) => next(e))
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.surface !== 'mobile' || e.props.hasSurvey || e.props.isCollapsed || !(await isDecorated($, e.surface))) {
+      return next(e)
+    }
+
+    const { Box, Svg } = $.ui.resolve(e)
+    const horizon = drawHorizon(frameColorsOf(await shownPalette($)).accent)
+
+    return (
+      <Box flexDirection="column">
+        {await next(e)}
+        <Svg source={horizon} alt="Neon horizon line" height={6} />
+      </Box>
+    )
+  }).catch(($, e, next) => next(e))
 
   // A failed call's output in a red frame, so failures stand out while scrolling.
   on('ui.render', { component: 'ToolResult' }, async ($, e, next) => {
