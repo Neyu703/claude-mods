@@ -21,7 +21,7 @@ Prüfpflicht siehe Kern. Grundlage sind „19 Principles of UX & Animation“, N
 3. **Exaggeration** macht Bewegung erkennbar. Im Arbeitskontext präzise und zurückhaltend bleiben.
 4. **Shared element transitions** nur für Hauptinhalte. Pro Ansicht eindeutiges view-transition-name vor und nach dem Wechsel beibehalten, temporäre Namen anschließend entfernen. DOM-Update auch ohne Animation sicherstellen. React-Alternative ist layoutId.
 5. **Origin awareness** richtet transform-origin von Popovers am Auslöser aus, inklusive Kollisionskorrektur. Freie Dialoge zentrieren. Popovers starten bei `scale(0.95)` plus Fade, nie bei 0 (DgJO_e6tVkF). Beim Schließen laufen sie zum Auslöser zurück statt in der eigenen Mitte zu verblassen (DfXKRDQRBS_). Radix und Base UI liefern den Ursprung als CSS-Variable (DgQVS1SR235).
-6. **Morph** verbindet Zustände wie Button, Spinner und Häkchen bei stabiler Breite. Auf/Zu-Symbole drehen sich, statt gegen ein zweites Icon zu tauschen: Plus um 45° zum ×, Pfeil um 180°; dazu `aria-expanded` am Auslöser (Plus zu × aus DhLe7ZJpwJT).
+6. **Morph** verbindet Zustände wie Button, Spinner und Häkchen bei stabiler Breite. Auf/Zu-Symbole drehen sich, statt gegen ein zweites Icon zu tauschen: Plus um 45° zum ×, Pfeil um 180°; dazu `aria-expanded` am Auslöser (Plus zu × aus DhLe7ZJpwJT). Vom Laden zum Erfolg: Erst wenn der Vorgang wirklich fertig ist, schließt sich der Ladering, füllt sich, und das Häkchen zeichnet sich; bei einem Fehler wechselt er in den Fehlerzustand (7724463910245502260).
 7. **Scroll snap** bevorzugt proximity. Bei mandatory jedes Kind ausrichten. Feste Header über scroll-padding oder scroll-margin berücksichtigen.
 8. **Squash and stretch** vermittelt Gewicht. In Geschäftsanwendungen höchstens dezent einsetzen, z. B. den Knopf eines Schalters unterwegs um 12 % strecken und dabei schmaler machen, sodass die Fläche gleich bleibt (DfXKRDQRBS_).
 9. **Rubber banding** dämpft Gesten am Rand und federt zurück. overscroll-behavior bewusst wählen. Der Widerstand wächst, je weiter man über den Rand zieht (apple-design).
@@ -45,6 +45,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - **Theme-Wechsel**: Das neue Theme breitet sich kreisförmig vom Schalter aus (Origin awareness, Prinzip 5); Reduced Motion → Fade. (Dgz3A-WSu2P)
 - **Tab-Indikator**: Die Markierung gleitet zum neuen Tab, Position und Breite animieren gemeinsam. (DgsEoveSQFd)
 - **Slide-Richtung**: Vorwärts von rechts, zurück von links (präzisiert „Richtung rein/raus konsistent“); in RTL gespiegelt. (DgsEoveSQFd)
+- **Lupe wird Suchfeld**: Nur bei Platzmangel oder seltener Suche, sonst bleibt das Feld offen, weil jede Suche einen Klick mehr kostet. Das Feld wächst aus der Lupe, die an ihrer Stelle bleibt, und hat sofort den Fokus. Escape schließt es und gibt den Fokus an die Lupe zurück; mit Text darin klappt es nicht von selbst zu. (7724463910245502260, Tastatur und Zuklappen ergänzt)
 
 ### Listen
 
@@ -83,6 +84,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - **Pfeil im Haupt-Button**: Nur auf Marketing-Seiten und nur an der Primäraktion darf der Pfeil beim Hover nach rechts hinauslaufen, während von links ein neuer nachkommt, oder leicht nach oben kippen. (DhLe7ZJpwJT)
 - **Crossfade kaschieren**: Sind beim Überblenden (z. B. Icon-Wechsel) kurz beide Elemente zu erkennen, während des Wechsels `filter: blur(2px)` ergänzen (DgQVS1SR235). Icons wechseln mit Skalierung, Deckkraft und Blur zusammen statt hart. (DfXKRDQRBS_)
 - **Keine leere Pause**: Der neue Zustand kommt schon, während der alte geht, z. B. beim Buttontext „Speichern“ → „Gespeichert“. Ausnahme: Der letzte Listeneintrag, siehe Listen. (DfXKRDQRBS_)
+- **Nur der geänderte Textteil**: Ändert sich eine Beschriftung nur teilweise („Anmelden“ → „Angemeldet“), bleiben gemeinsame Buchstaben scharf stehen oder gleiten an ihren Platz, nur der Rest blendet über. Die Breite richtet sich von Anfang an nach dem längsten Text (Prinzip 6). Screenreader bekommen den ganzen Text, nie einzelne Buchstaben. Haben die Texte kaum etwas gemeinsam, einfach überblenden. (7724463910245502260)
 - **Maske statt Fade**: Aufklappende Inhalte per `clip-path` freilegen. Gleitet eine Tab-Markierung über Text, wechselt dessen Farbe genau an ihrer Kante. (DfXKRDQRBS_)
 - **Austausch an Ort und Stelle**: Das neue Element nimmt sofort den Platz des alten ein, nichts springt. In Motion `AnimatePresence mode="popLayout"`; das Elternelement braucht dann `position: relative`, eigene Komponenten müssen den `ref` durchreichen. (DgQVS1SR235)
 
@@ -108,6 +110,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DhLe7ZJpwJT: Instagram-Reel thedzianis, 2026-12-20 (11 Micro-Interactions, ohne Zeitwerte)
 - DhU7oQGgXsM: Instagram-Reel metic.studio_official, 2026-12-24 (Karten-Hover im Apple Store)
 - 7706223781462674740: TikTok charles.unemployed, 2026-11-09 (Design-Begriffe)
+- 7724463910245502260: TikTok charles.unemployed, 2026-12-28 (10 Übergänge, ohne Zeitwerte)
 
 ## Bewusst nicht übernommen
 
@@ -126,3 +129,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - Pose to pose und Overall appeal: keine umsetzbare Regel. (DfphRvFBx54)
 - Systemschrift als Standard: widerspricht der Schriftregel im Anti-KI-Look; nur bei internen Tools. (apple-design)
 - Unschärfe beim Ein- und Ausblenden von Glasflächen animieren: teuer beim Rendern, Fade und Skalierung reichen. (apple-design)
+- Leuchtender Bildschirmrand beim Laden: Deko-Glow, zeigt keinen Fortschritt. (7724463910245502260)
+- Flaschengeist-Verzerrung beim Schließen: Zum Auslöser zurücklaufen reicht (Prinzip 5). (7724463910245502260)
+- Button, der mit dem Text breiter wird: widerspricht der stabilen Breite (Prinzip 6). (7724463910245502260)
+- Unscharfe Ziffern, während der Nutzer den Regler zieht: Der Wert ist gerade dann nicht lesbar, wenn man ihn einstellt. (7724463910245502260)
