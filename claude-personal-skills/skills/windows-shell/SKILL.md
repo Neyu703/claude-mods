@@ -19,7 +19,7 @@ Fallen, die auf Windows-Rechnern bereits gekostet haben.
 
 ## Quoting, Backslashes & Heredocs
 
-- **Skript-Heredocs nur kurz und ohne doppelte Backslashes**: Große Bash-Blöcke mit mehreren Heredocs und eingebetteten Anführungszeichen enden mit `unexpected EOF` und legen **nichts** an, und Bash-Heredocs halbieren hier Backslashes (`'\\'` wird `'\'`, SyntaxError in Python-Patchskripten). Solche Skripte als Datei ausführen (bzw. `chr(92)` nutzen).
+- **Skript-Heredocs immer zitiert (`<<'EOF'`):** Unzitiert (`<<EOF`) macht Bash aus `\\` ein `\` und ersetzt `$…`. Enden große Blöcke mit `unexpected EOF` und legen **nichts** an, ist Claude Code älter als 2.1.335: aktualisieren oder das Skript als Datei ausführen.
 - **Backslashes gehen im Bash-Tool verloren:** `sed -i 's/…/E:\Projects\…/'` und Pfade in `"$D\$f.sql"`/`"${D}\${f}.sql"` verlieren oder verschlucken `\` (`E:ProjectsProjects_Delphi…`, „Ungültiger Dateiname"); `sqlcmd -i "E:/…"` wird ebenfalls zerlegt. Windows-Pfade mit `\` nie per `sed`/Shell-Variablen zusammensetzen: Python (Raw-String `r"E:\…"`, `subprocess.run([...])` mit Pfadliste, Datei per `Path.read_text/write_text` ändern).
 - **Bulk-Edits mit wörtlichen Backslash-Escapes gehen still kaputt:** GNU `sed` deutet `\u`/`\U`/`\l`/`\L` im Ersatztext als Groß-/Kleinschreibung; PowerShell `Set-Content -Encoding UTF8` schreibt ein BOM. Nach jedem Edit die geänderte Zeile in `git diff` prüfen; Bulk-Replace per PowerShell `-replace`/`[regex]::Replace` mit Literal, danach die ersten 3 Bytes auf BOM prüfen.
 - **`sed -i` mit Pfaden scheitert still** (kein Treffer, Exit 0): Python, danach per `git diff --stat` prüfen.
