@@ -36,6 +36,9 @@ My skills for claude.ai and Claude Code:
 - `app-performance`: finding why an app, query or page is slow
 - `frontend-patterns`: CSS, animation and React Native Web gotchas
 - `windows-shell`: Git Bash, PowerShell and path gotchas on Windows
+- `learn-from-post`: turns a video or social post into additions to my guidelines
+- `smart-commit`: thematic commits with one plan and one confirmation
+- `plugin-release`: releases this plugin from my config repo
 - `retro-chat`: end-of-session retrospective that states durable insights so claude.ai memory picks them up
 
 The folder is generated from my config repo by `build.py`; don't edit it here.
