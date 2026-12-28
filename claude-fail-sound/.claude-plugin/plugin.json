@@ -1,7 +1,7 @@
 {
   "name": "fail-sound",
-  "version": "0.5.0",
-  "description": "Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast whenever a command fails. You set the weekdays and hours with sound.",
+  "version": "0.6.0",
+  "description": "Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast whenever a command fails. /fail-sound turns the sounds on and off, and you set the weekdays and hours with sound.",
   "userConfig": {
     "days": {
       "type": "string",

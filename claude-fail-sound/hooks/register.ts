@@ -1,4 +1,4 @@
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 import { isLoud, readSchedule } from './schedule'
 
 const SOUNDS = ['fahhh', 'vine-boom', 'bruh', 'windows-error', 'sad-trombone', 'metal-pipe', 'oof'] as const
@@ -9,9 +9,24 @@ const TOASTS = ['💥 BOOM', '🔩 Clang!', '☠️ Command failed', '🧨 Nope.
 
 const pickRandom = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)] as T
 
+/** Kept in the store, so the choice holds for all sessions and after a restart. */
+const isMuted = async ($: EngineInterface): Promise<boolean> => (await $.store.get('isMuted')) === true
+
 export const register: Register = (on, options) => {
   const schedule = readSchedule(options)
   let lastPlayedAt = 0
+
+  on('session.start', async ($, e, next) => {
+    await $.command.register({ name: 'fail-sound', description: 'Turn the fail sounds on or off' })
+    return next(e)
+  })
+
+  on('command.run', { command: 'fail-sound' }, async ($, e) => {
+    const wanted = e.args.trim().toLowerCase()
+    const muted = wanted === 'on' ? false : wanted === 'off' ? true : !(await isMuted($))
+    await $.store.set('isMuted', muted)
+    return { text: muted ? '🔇 Fail sounds off' : '🔊 Fail sounds on' }
+  })
 
   on('tool.call', async ($, e, next) => {
     const ran = await next(e)
@@ -26,8 +41,8 @@ export const register: Register = (on, options) => {
     lastPlayedAt = now
 
     $.ui.toast(pickRandom(TOASTS))
-    // Outside the chosen hours the toast alone is the signal.
-    if (!isLoud(schedule, now)) {
+    // Muted or outside the chosen hours, the toast alone is the signal.
+    if ((await isMuted($)) || !isLoud(schedule, now)) {
       return ran
     }
     const asset = `sounds/${pickRandom(SOUNDS)}.mp3`

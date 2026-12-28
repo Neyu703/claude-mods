@@ -22,7 +22,7 @@ Status line with the 5h and weekly limits, session cost (EUR), tokens and live c
 
 ## fail-sound
 
-Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast when a Bash or PowerShell command fails. On Windows the clip plays through PowerShell, as the engine has no player there. You choose the weekdays and hours with sound (`days`, `from`, `to` in `/config`, for example `mon-fri`, `06:00`, `22:00`); at other times only the toast shows. Default: every day from 6 am to 10 pm.
+Plays a random meme sound (Fahhh, Vine Boom, Bruh, Windows error, sad trombone, metal pipe, Oof) and shows a toast when a Bash or PowerShell command fails. On Windows the clip plays through PowerShell, as the engine has no player there. You choose the weekdays and hours with sound (`days`, `from`, `to` in `/config`, for example `mon-fri`, `06:00`, `22:00`); at other times only the toast shows. Default: every day from 6 am to 10 pm. `/fail-sound` turns the sounds on and off for all sessions; `/fail-sound on` and `/fail-sound off` work too.
 
 The previews are illustrations drawn from the real colors and texts of each mod.
 
