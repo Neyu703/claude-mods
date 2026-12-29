@@ -1,6 +1,6 @@
 ---
 name: ui-ux-guidelines
-description: 'UI/UX rules for building, optimising, styling or reviewing any interface; load before any UI/UX work, however small: website, web app, artifact, dashboard, form, component. Covers interaction states, forms, spacing, typography, colour, motion, responsive layout, accessibility, avoiding the AI look, theme switchers and progress views for long runs. Triggered by "UI/UX optimieren", "UI verbessern", "UI bauen", "Website", "Artefakt erstellen", "Design", "schön machen".'
+description: 'UI/UX rules for building, optimising, styling or reviewing any interface; always load first for any task that changes or judges something visible, even one concrete instruction (a colour, a size, a position): website, web app, artifact, dashboard, form, component. Covers interaction states, forms, spacing, typography, colour, motion, responsive layout, accessibility, avoiding the AI look, theme switchers and progress views for long runs. Triggered by "UI/UX optimieren", "UI verbessern", "das muss so aussehen", "UI bauen", "Website", "Artefakt erstellen", "Design", "schön machen".'
 ---
 
 > Generated from `~/.claude/Memory/reference-ui-ux-guidelines.md` by `build.py` — edit the memory file, not this one.
@@ -13,6 +13,10 @@ Bei **jeder UI-, CSS- und UX-Arbeit** — Websites, Web-Apps, Komponenten, Styli
 **How to apply:** Universelle Regeln, Interaktions-States, Anti-KI-Look und Web-Checkliste gelten immer, die Detaildateien laut **Pflichtlektüre je Aufgabe**. Plattformspezifische Maße (Apple-/Android-/Windows-Skalen) bei nativer Ziel-Plattform in der Live-Doku nachschlagen. CSS-Umsetzungsfallen stehen im `frontend-patterns`-Skill.
 
 Stand 2026-09-30, aus Primärquellen (Apple HIG, Material 3, Fluent, WCAG 2.2, NN/g). `[M]` = aus meinem Wissen, nicht verifiziert. Zahlen bei Bedarf gegen die Live-Doku prüfen.
+
+## Wann das gilt
+
+Bei jeder Aufgabe, die Sichtbares ändert oder bewertet, auch bei einer einzelnen konkreten Ansage („das muss so aussehen“, „Button grün“, „Überschrift größer“). Die Ansage des Users wird genau so umgesetzt; die Regeln füllen, was sie offenlässt (Zustände, Kontrast, Bildschirmgrößen), und sind kein Anlass, mehr umzubauen. Widerspricht die Ansage einer Regel, umsetzen und den Punkt in einem Satz nennen.
 
 ## Pflichtlektüre je Aufgabe
 
