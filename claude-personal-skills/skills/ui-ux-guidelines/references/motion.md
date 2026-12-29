@@ -56,6 +56,18 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - **Drag-and-drop**: Die übrigen Elemente machen schon während des Ziehens Platz. (DgsEoveSQFd)
 - **Animiertes Undo**: Gelöschtes geht sichtbar und kehrt an dieselbe Stelle zurück. (DgsEoveSQFd)
 
+### Scroll-Effekte
+
+Nur auf Produkt-, Marketing- und Erzählseiten, nicht in Arbeitsoberflächen.
+
+- **Grundregel**: Die Seite reagiert auf das Scrollen, bremst es nie und übernimmt es nie (kein Scrolljacking). Höchstens ein bis zwei Effekte pro Seite. Beim Zurückscrollen läuft alles rückwärts. Bei Reduced Motion steht der Endzustand sofort da, und der Inhalt ist auch ganz ohne Effekt vollständig. (Dhijnw6q9AS)
+- **Umsetzung**: `position: sticky` und CSS `animation-timeline: scroll()` bzw. `view()` statt Scroll-Listener, hinter `@supports`, ohne Unterstützung bleibt die Seite statisch. Chrome/Edge ab 115, Safari ab 26, Firefox ab 159 (MDN-Daten, 2026-12-29). Im Post läuft es über JavaScript. (Dhijnw6q9AS)
+- **Angeheftete Demo**: Für Anleitungen bleibt Code oder Bild stehen, während die Schritte vorbeiscrollen, und zeigt immer den aktiven Schritt. Auf kleinen oder niedrigen Bildschirmen steht die Demo stattdessen direkt beim jeweiligen Schritt. (Dhijnw6q9AS, kleine Bildschirme ergänzt)
+- **Kartenstapel**: Für kurze Funktionslisten bleibt jede Karte oben haften, die nächste schiebt sich darüber, je 16 px versetzt. Nur wenn jede Karte ganz in die Bildschirmhöhe passt, sonst wird Text verdeckt; Fokussiertes nie unter einer Karte verstecken. (Dhijnw6q9AS, Einschränkungen ergänzt)
+- **Explosionsansicht**: Im Produkt-Hero zerlegt sich ein Gerät beim Scrollen in seine Teile. Nur, wenn der Aufbau das Verkaufsargument ist; die Teile sind beschriftet. (Dhijnw6q9AS)
+- **Hineinzoomen**: Ein Bild wächst, bis es den nächsten Abschnitt füllt. Höchstens einmal pro Seite für einen echten Szenenwechsel, weil großflächiger Zoom Schwindel auslösen kann; Reduced Motion → Fade. (Dhijnw6q9AS, Schwindel ergänzt)
+- **Footer freilegen**: Der Inhalt hebt sich und gibt den Footer darunter frei (`sticky`, `bottom: 0`, `z-index: -1`). Nur, wenn der Footer niedriger als der Bildschirm ist, sonst ist sein oberer Teil nicht erreichbar; per Tab erreichte Links müssen sichtbar sein. (Dhijnw6q9AS, Einschränkungen ergänzt)
+
 ### Eingaben
 
 - **Hold-to-confirm**: Nur für folgenschwere Aktionen; eine Füllung zeigt den Fortschritt (~1,2 s), Loslassen bricht ab. Tastatur-/Einzelklick-Alternative nötig; Undo bleibt erste Wahl. (Dgz3A-WSu2P)
@@ -115,6 +127,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DhLe7ZJpwJT: Instagram-Reel thedzianis, 2026-12-20 (11 Micro-Interactions, ohne Zeitwerte)
 - DhU7oQGgXsM: Instagram-Reel metic.studio_official, 2026-12-24 (Karten-Hover im Apple Store)
 - DhfbdOPpnqE: Instagram-Reel fahimfaysal09, 2026-12-28 (36 Button-Effekte, nur Bild, ohne Zeitwerte)
+- Dhijnw6q9AS: Instagram-Reel shiv.remastered, 2026-12-29 (8 Scroll-Effekte mit Codeausschnitten)
 - 7706223781462674740: TikTok charles.unemployed, 2026-11-09 (Design-Begriffe)
 - 7724463910245502260: TikTok charles.unemployed, 2026-12-28 (10 Übergänge, ohne Zeitwerte)
 
@@ -145,3 +158,6 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - Ripple in Web-Oberflächen: Der Pressed-Zustand reicht; nur bei Material Design bzw. Android über die Plattform. (DhfbdOPpnqE)
 - Hüpfende Punkte statt Spinner im Button: eine zweite Ladeform ohne Mehrwert, und der Text verschwindet. (DhfbdOPpnqE)
 - Button, der bei Erfolg zum Kreis schrumpft: widerspricht der stabilen Breite (Prinzip 6). (DhfbdOPpnqE)
+- Gegenläufige Bildspalten beim Scrollen: Bilder lassen sich schlecht ansehen, und die Gegenbewegung kann Schwindel auslösen. (Dhijnw6q9AS)
+- Kartenrad, das sich beim Scrollen dreht: verzerrte Karten sind schlecht lesbar und vergleichbar, siehe 3D-Perspektive. (Dhijnw6q9AS)
+- Laufschrift, deren Tempo dem Scrollen folgt: bewegter Text ist kaum lesbar und bräuchte eine Pause-Taste (WCAG 2.2.2). (Dhijnw6q9AS)
