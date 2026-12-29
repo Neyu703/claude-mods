@@ -27,11 +27,11 @@ Done when every point the post makes is captured.
 
 ## 2. Fallbacks
 
-On exit 2 (login) or 3 (no video), a TikTok problem or no usable Python:
+On exit 2 (login) or 3 (no video), HTTP 429, a TikTok problem or no usable Python:
 
 - TikTok subtitles need no download: the page's JSON in `#__UNIVERSAL_DATA_FOR_REHYDRATION__` holds the caption and, under `__DEFAULT_SCOPE__['webapp.video-detail'].itemInfo.itemStruct.video.subtitleInfos[].Url`, the WebVTT file.
 - Images and carousels: view every slide in a browser.
-- Instagram video: draw frames of the `<video>` element into a canvas grid and screenshot it.
+- Instagram video: open the public embed view `https://www.instagram.com/reel/<id>/embed/captioned/` in a headless browser (Playwright). It shows the caption, and `video[src]` is the file: save it and pass it to the script. The video can be missing on one load; wait a minute and try once more, then report the block. Without a way to save the file, draw frames of the `<video>` element into a canvas grid and screenshot it.
 - Chat without network or browser: ask the user for the caption and screenshots or the video file.
 
 Never use cookies or credentials, even when the tool suggests it. If the post needs a login, report that.

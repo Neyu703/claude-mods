@@ -59,6 +59,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 ### Eingaben
 
 - **Hold-to-confirm**: Nur für folgenschwere Aktionen; eine Füllung zeigt den Fortschritt (~1,2 s), Loslassen bricht ab. Tastatur-/Einzelklick-Alternative nötig; Undo bleibt erste Wahl. (Dgz3A-WSu2P)
+- **Löschen in zwei Klicks**: Für einzelne, kleine Einträge ohne Undo darf statt eines Dialogs der Button selbst nachfragen: Der erste Klick färbt ihn rot und ändert den Text zu „Endgültig löschen“, erst der zweite löscht. Der Text nennt die Aktion, nicht nur „Sicher?“. Ein Doppelklick darf nicht durchrutschen; Escape, Fokusverlust oder ein paar Sekunden Warten setzen zurück. Bei größeren Folgen bleibt der Dialog, bei Umkehrbarem Undo. (DhfbdOPpnqE, Absicherung ergänzt)
 - **Kontext-Toolbar**: An den Grenzen der Textauswahl verankert, per Tastatur erreichbar. Auf Touch den Konflikt mit dem Auswahlmenü des Systems beachten. (Dgz3A-WSu2P)
 
 ### Gesten
@@ -73,6 +74,10 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - **Skeleton → Inhalt**: Bei identischen Maßen überblenden, kein Layout-Shift (ergänzt Prinzip 13). (Dgz3A-WSu2P)
 - **Optimistic Update**: Kleine, umkehrbare Aktionen (Like, Abhaken, Umsortieren) zeigen das Ergebnis sofort, bevor der Server bestätigt; schlägt es fehl, springt der Zustand sichtbar zurück und nennt den Fehler. Nicht für Zahlungen, Löschen ohne Undo oder Versand. (7706223781462674740)
 - **Erfolg bestätigen**: Zum Erfolgstext pulsiert das Element genau einmal; der Text trägt die Information. Nur bei wichtigen Aktionen, nicht bei jedem automatischen Speichern. (DfXKRDQRBS_)
+- **Kopieren bestätigen**: Der Button selbst wechselt kurz zu „Kopiert ✓“ und dann zurück, bei gleicher Breite; eine zusätzliche Blase oder ein Toast ist doppelt. Erst nach tatsächlichem Erfolg wechseln und den Text für Screenreader per `aria-live` melden. (DhfbdOPpnqE, Fehlerfall und Screenreader ergänzt)
+- **Fortschritt im Button**: Ist der Fortschritt messbar (Upload), füllt sich der Button von links und zeigt Prozent, danach den Erfolgstext. Nur mit echten Werten, sonst Spinner; der Text bleibt auf beiden Farbflächen lesbar. (DhfbdOPpnqE)
+- **Schütteln bei Ablehnung**: Eine abgelehnte Eingabe (falsches Passwort) darf Feld oder Button einmal kurz seitlich schütteln. Es ergänzt die Fehlermeldung am Feld und ersetzt sie nie; bei Reduced Motion entfällt es. (DhfbdOPpnqE)
+- **Umschalt-Button**: „Folgen“ → „Gefolgt“ wechselt Text und Füllung zusammen, nie nur die Farbe, bei gleicher Breite. Für Screenreader entweder den Text wechseln oder `aria-pressed` mit festem Text, nicht beides. (DhfbdOPpnqE, ARIA ergänzt)
 
 ### Hover, Tooltips und Austausch
 
@@ -109,6 +114,7 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - DfXKRDQRBS_: Instagram-Reel charles.unemployed, 2026-11-05 (20 Animationstipps, nur im Video genannt)
 - DhLe7ZJpwJT: Instagram-Reel thedzianis, 2026-12-20 (11 Micro-Interactions, ohne Zeitwerte)
 - DhU7oQGgXsM: Instagram-Reel metic.studio_official, 2026-12-24 (Karten-Hover im Apple Store)
+- DhfbdOPpnqE: Instagram-Reel fahimfaysal09, 2026-12-28 (36 Button-Effekte, nur Bild, ohne Zeitwerte)
 - 7706223781462674740: TikTok charles.unemployed, 2026-11-09 (Design-Begriffe)
 - 7724463910245502260: TikTok charles.unemployed, 2026-12-28 (10 Übergänge, ohne Zeitwerte)
 
@@ -133,3 +139,9 @@ Die Post-ID steht beim Punkt, Autor und Datum unter Quellen. Zeitwerte sind die 
 - Flaschengeist-Verzerrung beim Schließen: Zum Auslöser zurücklaufen reicht (Prinzip 5). (7724463910245502260)
 - Button, der mit dem Text breiter wird: widerspricht der stabilen Breite (Prinzip 6). (7724463910245502260)
 - Unscharfe Ziffern, während der Nutzer den Regler zieht: Der Wert ist gerade dann nicht lesbar, wenn man ihn einstellt. (7724463910245502260)
+- Glow, Neon, Glanzstreifen und Verlauf auf Buttons: Deko und typische KI-Tells. (DhfbdOPpnqE)
+- Button, der sich teilt, schräg stellt, wie Gelee wackelt oder zum Stempel wird: Spielerei, teils ist der Text kaum lesbar. (DhfbdOPpnqE)
+- Button, der beim Hover die Farbe komplett umkehrt: zu stark, Hover bleibt subtil (Kern, Interaktions-States). (DhfbdOPpnqE)
+- Ripple in Web-Oberflächen: Der Pressed-Zustand reicht; nur bei Material Design bzw. Android über die Plattform. (DhfbdOPpnqE)
+- Hüpfende Punkte statt Spinner im Button: eine zweite Ladeform ohne Mehrwert, und der Text verschwindet. (DhfbdOPpnqE)
+- Button, der bei Erfolg zum Kreis schrumpft: widerspricht der stabilen Breite (Prinzip 6). (DhfbdOPpnqE)
