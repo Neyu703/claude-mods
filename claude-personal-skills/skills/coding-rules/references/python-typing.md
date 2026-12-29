@@ -1,11 +1,19 @@
 # Python typing
 
-0 Fehler auch in tests/. Im Projekt mypy und pyright (+nodeenv) exakt gepinnt in den dev-Requirements, `[tool.mypy]`/`[tool.pyright]` in `pyproject.toml`, beide als CI-Schritt vor den Tests.
+**Ziel:** 0 Fehler in `mypy --strict` und pyright strict, auch in `tests/`. Typen helfen beim Lesen und Debuggen, statt nur „gerade so“ durchzugehen.
 
-**Why:** Die IDE des Users läuft auf `typeCheckingMode=strict`; untypisierter Code zeigt überall rote Wellen. Typen sollen späteren Sessions beim Debuggen und Schreiben helfen, nicht nur „gerade so“ durchgehen.
+## Mach
 
-**Sofort strict schreiben:** volle Annotationen schon beim Schreiben, keine Nachbesserungsrunde. Vor „fertig“ beide Prüfer laufen lassen, auch bei Änderungen in tests/: `python -m pyright --project <repo> --pythonpath <repo>\.venv\Scripts\python.exe` und `python -m mypy`. Typische Fallen: doppelte Klassen-/Funktionsnamen in einer Datei (`reportRedeclaration`), unbenutzte Importe/Variablen, ungetypte Parameter, `Any`-Rückgaben.
+- Volle Annotationen schon beim Schreiben. Vor „fertig“ beide Prüfer: `python -m mypy` und `python -m pyright --project <repo> --pythonpath <repo>\.venv\Scripts\python.exe`.
+- Domänentypen: `TypedDict`, `Literal`, Enum, `Protocol`, rekursive JSON-Aliase (`JsonValue`). An JSON-Grenzen echt validieren.
+- Unvermeidbares (`pyodbc.Row.__getitem__`, openpyxl-`StyleProxy`, `functools.wraps`) an genau einer Stelle kapseln und begründen, `type: ignore` nur mit Fehlercode.
+- Fakes in Tests: Ein `Protocol` im Produktivcode beschreibt, was der Code braucht; echte Klasse und Fake erfüllen es.
+- Neues Projekt: mypy und pyright (+nodeenv) exakt gepinnt in den dev-Requirements, `[tool.mypy]` und `[tool.pyright]` in `pyproject.toml`, beide in der CI vor den Tests.
 
-**Präzise Typen:** Domänentypen, `TypedDict`/`Literal`/Enum/Aliase/`Protocol`, rekursive JSON-Aliase (`JsonValue`); an JSON-Grenzen echte Validierung. Mehrfach genutzte Strukturen als `TypedDict`/Enum/`Literal`.
+## Lass
 
-**Vermeiden:** `Any` (auch `dict[str, Any]`, `list[Any]`), `object`/`Unknown` als Bequemlichkeits-Typ, `cast(...)`, `# type: ignore`/`# pyright: ignore`, `TYPE_CHECKING`-Importe nur zum Verstecken. Unvermeidbares (Treiberwerte wie `pyodbc.Row.__getitem__`, openpyxl-`StyleProxy`, `functools.wraps`) an genau einer Stelle kapseln und dort begründen; `type: ignore` dann nur mit Fehlercode. In Tests keine Ignores für Fakes: ein `Protocol` im Produktivcode beschreibt, was der Code braucht, echte Klasse und Fake erfüllen es. Vor „fertig“: `rg -nE "\bAny\b|type: *ignore|\bcast\(" src tests tools` und jeden Treffer rechtfertigen.
+- `Any` (auch `dict[str, Any]`), `object` oder `Unknown` aus Bequemlichkeit, `cast(...)`, `# type: ignore`, `TYPE_CHECKING`-Importe zum Verstecken. Selbstkontrolle: `rg -n "\bAny\b|type: *ignore|\bcast\(" src tests tools`, jeden Treffer rechtfertigen.
+
+## Fallen
+
+- Doppelte Namen in einer Datei (`reportRedeclaration`), unbenutzte Importe, ungetypte Parameter, `Any` als Rückgabe.
