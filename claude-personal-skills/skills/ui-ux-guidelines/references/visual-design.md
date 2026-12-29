@@ -67,6 +67,14 @@ Recherchiert am 2026-12-09 (NN/g, Laws of UX, IxDF, Toptal, Figma). `[M]` = nur 
 - **Eine Bedeutung pro Farbe**: Steht Rot für Löschen und Fehler, darf „Neu“ nicht rot sein. Vor einer neuen Farbe prüfen, was sie in der App schon bedeutet.
 - **Farben, die zusammenpassen**: Nachbarn auf dem Farbkreis oder ein Gegenpol als einzelner Akzent, keine zufällige Mischung. In Diagrammen bekommt eine Datenreihe eine Farbe, nur der hervorgehobene Wert den Gegenpol. Müssen Kategorien unterscheidbar sein, reichen Nachbarfarben nicht: Helligkeit deutlich staffeln und direkt beschriften (DhFhyPdJP4n, Diagrammregeln ergänzt).
 
+**Text, der im Vorbeigehen gelesen wird** (growithalex, 2026-12-29, Dhix_JdqfDg; Vorbild: US-Regelwerk für Straßenschilder MUTCD, 11. Ausgabe, 2D.04 und 2D.06, am Original geprüft). Gilt für Hero-Headline, Titelfolie, Vorschaubild, Social-Cover, Toast, Push-Nachricht und Wandanzeige, nicht für Fließtext:
+- **Eine Aussage, höchstens drei Zeilen**: Was nicht hineinpasst, kommt in die Unterzeile oder auf die nächste Seite.
+- **Kürzen vor Vergrößern**: Längerer Text braucht länger, egal wie groß er ist. Wirkt eine Headline schwach, zuerst Wörter streichen.
+- **Normale Groß- und Kleinschreibung** für Headlines, Namen und ganze Sätze. Einzelne kurze Wörter (Status, Label) dürfen in Großbuchstaben stehen, in einer Studie zu Schrift auf einen Blick waren sie sogar schneller lesbar (NN/g, Glanceable Fonts; verglichen mit reiner Kleinschreibung). Im Deutschen geht in Großbuchstaben außerdem die Großschreibung der Substantive verloren.
+- **Kernaussage wiederholen, wo Leute neu einsteigen**: Cover, erste Sekunde und Bildtext sagen dasselbe, ebenso Anzeige und Zielseite oder Push-Nachricht und geöffneter Bildschirm. Innerhalb einer Seite nicht wiederholen.
+- **Ein-Sekunden-Test**: In echter Größe kurz ansehen und wegschauen. Bleibt die Aussage nicht hängen, kürzen (eigene Ausformulierung, im Post nur erwähnt).
+- Nicht übernommen: die Begründung, man erkenne Wörter an ihrer Umrissform. Sie ist umstritten, die Regel gilt trotzdem.
+
 **Leserichtung und Wahrnehmung**
 - **F-Pattern** (NN/g, seit 2006, mobil wie Desktop): ohne starke Hinweise scannen Nutzer in F-Form; NN/g sieht das als Problem. Gegenmittel: aussagekräftige Überschriften, Absatzanfänge mit Schlüsselwörtern, klare Struktur (Layer-Cake-Scannen entsteht über Überschriften). Das Z-Pattern stammt nur aus Sekundärquellen `[M]`.
 - **Aesthetic-usability effect** (Kurosu/Kashimura 1995): schöne Oberflächen wirken benutzbarer und machen Nutzer bei kleinen Mängeln nachsichtiger, bei großen nicht; Ästhetik ersetzt keine Usability.
