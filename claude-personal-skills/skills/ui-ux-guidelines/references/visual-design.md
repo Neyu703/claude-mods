@@ -32,7 +32,7 @@ Recherchiert am 2026-12-09 (NN/g, Laws of UX, IxDF, Toptal, Figma). `[M]` = nur 
 - **Prüfen**: Raster-Overlay über den Screenshot legen und krumme Werte (13, 15, 19 px) auf die Skala ziehen. Maßgeblich bleibt das 4er-Raster samt optischer Ausrichtung, nicht jede Kante auf 8 px.
 
 **Typografie-Zahlen** `[M]` (Community-Quellen, Startwerte, testen)
-- **Modulare Skala**: ein Verhältnis (1,2 / 1,25 / 1,333 / 1,5; Bringhurst-Tradition), etwa 5 Größen, durchhalten; Fluid-Größen per `clamp()`.
+- **Modulare Skala**: ein Verhältnis (1,2 / 1,25 / 1,333 / 1,5; Bringhurst-Tradition), etwa 5 Größen, durchhalten; Fluid-Größen per `clamp()`. Der `clamp()`-Mittelwert enthält immer einen `rem`-Anteil, z. B. `clamp(2rem, 1rem + 5vw, 4rem)`, damit die Schrift beim Zoomen mitwächst (Dfzq7tSSEER, Begründung ergänzt).
 - **Zeilenhöhe**: UI-Elemente ~1,2–1,4, Fließtext ~1,4–1,8; längere Zeilen brauchen mehr Zeilenhöhe.
 - **Laufweite nach Größe**: Große Überschriften enger setzen (`letter-spacing` um -0,02em, Zeilenhöhe um 1,05–1,2), Fließtext bei 0, sehr kleiner Text leicht weiter; nie ein Wert für alle Größen (Emil Kowalski, Skill `apple-design`).
 - **Vertikaler Rhythmus**: Zeilenhöhe als Abstandseinheit (16 px × 1,5 = 24 px → Abstände in Vielfachen), kompatibel mit dem 4er-Raster, wenn die Basis ein Vielfaches von 4 ist.
@@ -40,6 +40,17 @@ Recherchiert am 2026-12-09 (NN/g, Laws of UX, IxDF, Toptal, Figma). `[M]` = nur 
 - **Zahlen mit festen Ziffernbreiten**: Beträge in Spalten und Werte, die sich live ändern (Summen, Zähler, Timer), mit `font-variant-numeric: tabular-nums`, sonst wackeln Stellen und Komma (charles.unemployed, 2026-11-09, TikTok 7706223781462674740).
 - **Kein Einzelwort in der letzten Zeile**: Überschriften und kurze Texte mit `text-wrap: balance`, Absätze mit `text-wrap: pretty`; Browser ohne Unterstützung ignorieren das und umbrechen wie bisher (charles.unemployed, 2026-11-09, TikTok 7706223781462674740).
 - **Hängende Anführungszeichen**: Bei großen Zitaten steht das öffnende Zeichen links außerhalb der Textkante, z. B. per negativem `text-indent`, damit alle Zeilen bündig beginnen (Dg2mDu4Rx75).
+
+**Typografie-Details im CSS** (charles.unemployed, 2026-11-16, Dfzq7tSSEER; Tabs, Hochgestelltes und Dateinamen in Chromium nachgemessen)
+- **Fette Breite reservieren**: Wird der aktive Tab fett, rücken sonst alle Nachbarn. `.tab` als `inline-grid`, Label und `.tab::after { content: attr(data-text); font-weight: 700; visibility: hidden }` beide in `grid-area: 1 / 1`.
+- **Text wirklich mittig**: In Buttons und Labels sitzt Text wegen des Platzes für Unterlängen leicht zu hoch. `text-box: trim-both cap alphabetic` schneidet den Leerraum weg; danach das Padding prüfen, weil der Button niedriger wird. Chrome ab 133, Safari ab 18.2, Firefox ab 154 (MDN-Daten, 2026-12-29), ältere Browser zeigen es wie bisher.
+- **Unterstrich mit Abstand**: Links mit `text-underline-offset: 0.2em`, damit der Strich g und y weniger zerschneidet.
+- **Hochgestelltes**: `sup { line-height: 0; position: relative; vertical-align: baseline; top: -0.5em }`, sonst wird die Zeile mit der Fußnote höher als die anderen.
+- **Typografische Zeichen**: Anführungszeichen und Apostroph passend zur Sprache, deutsch „…“ und ’, englisch “…” und ’. Gerade Zeichen nur in Code und in Werten, die jemand kopiert.
+- **Dateinamen in der Mitte kürzen**: Die Endung bleibt sichtbar. In einer Flex-Zeile bekommt der Name `overflow: hidden; text-overflow: ellipsis; white-space: nowrap`, die Endung `flex-shrink: 0`. Der volle Name ist per Tastatur und Touch erreichbar, nicht nur als Tooltip.
+- **Silbentrennung in schmalen Spalten**: `hyphens: auto` mit richtigem `lang` am `<html>`; bei deutschen Texten wegen der langen Wörter besonders nützlich. Nicht für Überschriften, Namen und Codes.
+- **Kartentitel höchstens zwei Zeilen**: `display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden`, damit Karten gleich hoch bleiben. Nur, wenn der volle Titel einen Klick weiter steht, und nie dort, wo sich Einträge erst am Ende unterscheiden.
+- Nicht übernommen: Abkürzungen als Kapitälchen (`all-small-caps`). Den meisten UI-Schriften fehlen echte Kapitälchen, der Browser verkleinert dann nur Großbuchstaben, und CSV oder PDF werden schlechter lesbar.
 
 **Farbverteilung** `[M]`
 - **Getönte Neutralfarben**: Grautöne bekommen einen Hauch Farbe aus der Palette (in OKLCH sehr niedriges Chroma, gleicher Hue), damit sie gewählt statt voreingestellt wirken; Kontrast danach prüfen (charles.unemployed, 2026-11-09, TikTok 7706223781462674740).
