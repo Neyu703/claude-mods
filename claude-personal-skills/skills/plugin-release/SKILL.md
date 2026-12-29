@@ -1,6 +1,6 @@
 ---
 name: plugin-release
-description: Release the personal-skills plugin to the public claude-mods marketplace. Use on "Plugin-Release", "release das Plugin", and after changing a note or skill the plugin mirrors (UI/UX notes, app-performance, frontend-patterns, principles, windows-shell, learn-from-post, smart-commit, plugin-release, Python typing).
+description: Release the personal-skills plugin to the public claude-mods marketplace. Use on "Plugin-Release", "release das Plugin", and after changing a note or skill the plugin mirrors (notes on UI/UX, theme switcher, progress view and Python typing; skills app-performance, frontend-patterns, learn-from-post, plugin-release, principles, smart-commit, windows-shell).
 ---
 
 > Generated from `~/.claude/skills/plugin-release/SKILL.md` by `build.py` — edit the source, not this one.

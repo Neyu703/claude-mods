@@ -7,9 +7,9 @@ description: Commit — the only path to `git commit`. Groups pending changes in
 
 # Smart Commit
 
-## 0. Project convention
+## 0. Convention
 
-Check the project `CLAUDE.md` and project memory for a commit convention. The default (user rule) is English, German in work repos, in the format of [`MESSAGE-FORMAT.md`](MESSAGE-FORMAT.md) (read it before writing the first message). It is only the default: a project rule on language, subject prefix (`#<ticket>: …`, `[vX.Y.Z] …`) or format wins for the whole message, and a project memory ("keine Ticketnummer") beats a parent-folder `CLAUDE.md`. If the convention bumps versions or keeps a changelog, do it in the same commit it describes — every paired version file, gitignored copies included, at the convention's own cadence. No convention → don't invent one.
+The project's own convention wins (its `CLAUDE.md`, its memory, a ticket prefix such as `#<ticket>: …` or `[vX.Y.Z] …`), for the whole message, and project memory beats a parent folder's `CLAUDE.md`. If it bumps versions or keeps a changelog, do that in the same commit, every paired version file included. Otherwise [`MESSAGE-FORMAT.md`](MESSAGE-FORMAT.md) applies: read it before the first message.
 
 ## 1. Collect
 
@@ -17,11 +17,11 @@ Check the project `CLAUDE.md` and project memory for a commit convention. The de
 
 ## 2. Group
 
-Split by what you'd want to revert independently; a feature with its styles and tests is one commit, a fix + an unrelated feature are two. Separate this session's changes from foreign ones (left by other sessions) by reading the changed spots, not by trusting `git diff` — foreign ones get their own group, flagged „nicht aus dieser Session". Untracked files are flagged as new; a file with staged and unstaged changes is mentioned.
+One commit is what you would revert on its own: a feature with its styles and tests is one, a fix and an unrelated feature are two. Changes left by other sessions get their own group, marked „nicht aus dieser Session“; recognise them by reading the changed spots. Mention untracked files and files that are both staged and unstaged.
 
-## 3. Plan — then wait, unless already ordered
+## 3. Plan, then wait unless already ordered
 
-Every message ends with the `Tags:` trailer of [`MESSAGE-FORMAT.md`](MESSAGE-FORMAT.md) (type + areas); a project convention without tags (step 0) drops it. Plan and questions in German, messages in the commit language (English, German in work repos, unless step 0 says otherwise):
+Plan and questions in German:
 
 ```
 Commit-Plan:
@@ -32,19 +32,19 @@ Commit-Plan:
    → file-a.ts, file-b.css
 ```
 
-Then one `AskUserQuestion` (Ausführen · Anpassen); it covers the whole plan. Adjustments → show the updated plan and ask again.
+One `AskUserQuestion` (Ausführen · Anpassen) covers the whole plan.
 
-Skip the question when the commit is already ordered: the user's own message names the change(s) or says to commit everything ("ja commit das", "committe alles", or "mach einfach" in reply to a commit plan or question), or the master/main session orders it in its brief. Several groups are then no reason to ask. Still show the plan, execute, and name excluded files in one line. Foreign changes: "everything" includes them; without it, commit the own groups and ask only about the foreign ones. A project rule or project memory that demands asking still wins. In every other case ask the single question above.
+**No question** when the commit is already ordered: the user names the changes, says "ja commit das", "committe alles" or "mach einfach", or a master session orders it. Still show the plan, then commit and name excluded files in one line. "Alles" includes foreign changes; without it commit the own groups and ask only about the foreign ones. A project rule that demands asking wins.
 
 ## 4. Execute
 
-Per group, in order: `git add <files>` → scope gate: `git diff --cached --name-only --relative` must equal the group exactly (`--relative`: in a repo whose root lies above the cwd, the names otherwise carry the path prefix and the gate fails on notation alone), else stop and show the difference → `git commit` via Bash (heredoc for multi-line, never a PowerShell here-string) → next group. Then `git status --short` and report the commits plus anything left over.
+Per group: `git add <files>` → `git diff --cached --name-only --relative` must equal the group exactly, else stop and show the difference → `git commit` via Bash (quoted heredoc) → next. Then `git status --short` and report the commits and what is left over.
 
 ## Hygiene
 
-- No attribution trailers (CLAUDE.md); no `--no-verify` unless the user says so.
-- Claude files are never staged (git-guards.sh denies it; `git restore --staged <file>` unstages); local-only ignores → `.git/info/exclude`, tracked file kept local → `git update-index --skip-worktree`, never `git rm --cached`.
-- A multi-path `git add` stages nothing if one pathspec is missing — hence the scope gate.
-- Hunks of one file in two groups: `git add -p` isn't available. `git diff -- <file> > <scratchpad>/all.patch`, cut it to the wanted hunks, `git apply --cached <patch>`, commit, then `git add <file>` for the rest; mark the split in the plan.
-- Cloud session: the container's default git identity is not the user's. Before the first commit set `user.name` and `user.email` in the repo to the user's, as in `git log`.
-- A commit reported failed without obvious reason: check `git status`/`git log -1` before retrying.
+- No attribution lines, no `--no-verify` unless the user says so.
+- Claude files stay out of project repos (`git-guards.sh` denies them; `git restore --staged <file>` unstages). Local ignores → `.git/info/exclude`, a tracked file kept local → `git update-index --skip-worktree`, never `git rm --cached`.
+- One missing path makes `git add` stage nothing, hence the check in step 4.
+- One file in two groups: `git diff -- <file> > <scratchpad>/all.patch`, cut it to the wanted hunks, `git apply --cached <patch>`, commit, then add the rest. Mark the split in the plan.
+- Cloud session: set `user.name` and `user.email` in the repo to the user's, as in `git log`, before the first commit.
+- A commit reported as failed without a reason: look at `git log -1` before you repeat it.

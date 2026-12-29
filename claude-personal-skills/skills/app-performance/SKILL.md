@@ -23,7 +23,7 @@ Done when the slow step is named with its baseline, or marked as not measured.
 
 | Symptom | Fixes | Caution |
 |---|---|---|
-| Too many queries (N+1, query in a loop) | batch, join, cache | Cache only with a clear invalidation rule and never across users. Joins can multiply rows. |
+| Too many queries (N+1, query in a loop) | batch, join, cache | Cache only with a clear invalidation rule and never across users; a client cache is the last resort, not the first idea. Joins can multiply rows. |
 | One slow query | index, fewer columns, paginate | Indexes cost write time. A function on the column or an implicit conversion (NVARCHAR parameter against VARCHAR column, typical with pyodbc) can prevent the index seek. Deep OFFSET pages stay slow: use keyset. Paging needs a stable sort. |
 | Huge responses | compress, trim fields, stream | |
 | Slow work in the request | scheduled job, queue, background worker | Status and errors stay visible to the user; jobs are idempotent. FastAPI `BackgroundTasks` run in the same process and are lost on restart. Blocking calls in `async def` stall the event loop. |
@@ -43,7 +43,3 @@ Done when each change addresses a named cause.
 ## 4. Verify
 
 Repeat the same measurement and report before and after. Without a measurement, say "not measured".
-
----
-
-Source: the six causes come from the Instagram reel by thesidcodes, 2026-11-24 (DgG3wdrhjiS); the Caution column is our own addition.

@@ -44,12 +44,12 @@ Bei jeder Aufgabe, die Sichtbares ändert oder bewertet, auch bei einer einzelne
 - **Navigation:** ≤5 Ziele mit Icon und kurzem Label, keine Aktionen, nie versteckt. Menüs bis etwa sieben Einträge je Ebene. Badges nur für Kritisches. Zuletzt Verwendetes mit einem Klick, wo Nutzer oft zurückkehren.
 - **Texte:** Verb-Buttons, kein „wir“, Groß- und Kleinschreibung je Elementtyp gleich. Fehler stehen am Feld und nennen die Lösung, ohne Schuld und „Oops“. „tippen“ auf Touch, „klicken“ bei Maus.
 - **Eingaben:** alles per Tastatur, jede Geste auch per Klick. Was das System weiß oder ableiten kann, fragt es nicht ab, zeigt es aber änderbar an. Bekanntes vorbelegen, nie Kosten, Abos oder Einwilligungen. `autocomplete` setzen. Tolerant annehmen („15 jan 2026“), normalisiert zurückzeigen, bei Mehrdeutigkeit (01/02) fragen. Suche verzeiht Tippfehler. Erfülltes sofort zeigen, Fehler erst nach Verlassen des Felds. Externe Adressdienste nur nach Freigabe.
-- **Abbrüche:** Eingaben überleben Offline, Timeout, abgelaufene Anmeldung und eine geschlossene App. Doppelt Ausgelöstes wirkt einmal. Veraltete Daten oder Rechte werden benannt.
+- **Abbrüche:** Eingaben überleben Offline, Timeout, abgelaufene Anmeldung und eine geschlossene App, danach geht es an derselben Stelle weiter. Doppelt Ausgelöstes wirkt einmal. Veraltete Daten oder Rechte werden benannt, mit dem nächsten Schritt.
 - **Folgen früh zeigen:** Vorschau statt Überraschung nach dem Speichern; Endsumme und Zusatzkosten nicht erst im letzten Schritt.
 - **Primäraktion erreichbar:** Auf langen Seiten bleibt die Aktionsleiste sichtbar, ohne Inhalt oder Fokus zu verdecken; sie ersetzt Wiederholungen in jedem Abschnitt. In Auswahllisten wählt die Karte, ein gemeinsamer Button schließt ab.
 - **Nichts nur bei Hover:** Die wichtigste Zeilenaktion steht zurückhaltend da, der Rest im ⋯-Menü mit `aria-label`. Erst bei Hover nur in dichten Desktop-Tabellen, dann auch bei `:focus-within` und dauerhaft unter `(hover: none)`.
 - **Icons beschriften.** Nur Schließen und Suche dürfen ohne Label stehen, mit `aria-label` und Tooltip.
-- **Nichts springt:** Platz für spät Ladendes reservieren (`min-height`, `aspect-ratio`), Hinweise darüberlegen, neue Einträge per Knopf ankündigen („2 neue Einträge“), Ersatzschrift mit `size-adjust` angleichen.
+- **Nichts springt:** Platz für spät Ladendes reservieren (`min-height`, `aspect-ratio`) und behalten, auch wenn nichts kommt. Hinweise darüberlegen, ohne fokussierte Felder zu verdecken, neue Einträge per Knopf ankündigen („2 neue Einträge“), Ersatzschrift mit `size-adjust` angleichen.
 - **Toasts** schließen sich nur bei folgenlosem Erfolg selbst: mit Ablauflinie, Dauer nach Textlänge, Pause bei Hover und Fokus, ohne X. Fehler, Warnungen und Toasts mit Aktion bleiben. Wiederholungen als ×n.
 - **Medien:** Autoplay nur stumm und mit Pause-Taste, nichts blinkt.
 - **Logik** bleibt außerhalb der Oberfläche, wenn sie auch ohne sie gebraucht wird.

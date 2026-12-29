@@ -42,7 +42,7 @@
 
 ## Eingaben und Gesten
 
-- **Hold-to-confirm** (~1,2 s mit Füllung) nur für Folgenschweres, mit Klick-Alternative. Undo bleibt erste Wahl.
+- **Hold-to-confirm** (~1,2 s mit Füllung, Loslassen bricht ab) nur für Folgenschweres, mit Klick-Alternative. Undo bleibt erste Wahl.
 - **Löschen in zwei Klicks** für Kleines ohne Undo: Der Button wird rot und heißt „Endgültig löschen“. Ein Doppelklick rutscht nicht durch; Escape, Fokusverlust oder ein paar Sekunden setzen zurück.
 - **Kontext-Toolbar** hängt an der Textauswahl, per Tastatur erreichbar, ohne Konflikt mit dem Systemmenü auf Touch.
 - **Greifen:** Das Element bleibt dort am Finger, wo man es gegriffen hat. `setPointerCapture`, Ziehen erst ab etwa 10 px. Rückmeldung beim Drücken, Aktion beim Loslassen, Wegziehen bricht ab. Doppeltippen nur, wo nötig: Es verzögert jedes einfache Tippen.
@@ -52,7 +52,7 @@
 
 - **Optimistic Update** für Kleines und Umkehrbares: sofort zeigen, bei Fehler sichtbar zurück und den Grund nennen. Nicht für Zahlung, Versand oder Löschen ohne Undo.
 - **Bestätigen am Ort:** Der Button selbst wird „Kopiert ✓“ (gleiche Breite, `aria-live`), erst nach echtem Erfolg, ohne zusätzlichen Toast. Wichtiges pulsiert genau einmal.
-- **Messbarer Fortschritt** füllt den Button von links mit Prozent, sonst Spinner. Stepper: erst die Linie, dann der nächste Schritt.
+- **Messbarer Fortschritt** füllt den Button von links mit Prozent, der Text bleibt auf beiden Farbflächen lesbar; sonst Spinner. Stepper: erst die Linie, dann der nächste Schritt.
 - **Abgelehnte Eingabe** darf einmal kurz schütteln, zusätzlich zur Meldung am Feld.
 - **Umschalter** („Folgen“ → „Gefolgt“) wechseln Text und Füllung. Für Screenreader entweder der Text oder `aria-pressed`, nicht beides.
 
@@ -63,7 +63,7 @@
 - **Weg zum Untermenü:** offen halten, solange der Zeiger in der konvexen Hülle aus Zeiger und den vier Ecken der Fläche ist; steht er still, reagiert der Eintrag darunter nach ~50 ms. Keine pauschale Schließverzögerung. Erst prüfen, ob die Menü-Bibliothek das kann. Klick, Tastatur und Touch öffnen es auch.
 - **Karten:** `scale(1.01)`, Schatten von `2px 4px 12px` mit 8 % auf `2px 4px 16px` mit 16 % Schwarz, 300 ms, auch bei `:focus-within`. Nicht in dichten Listen.
 - Navigations-Links: Der Unterstrich läuft links ein und rechts hinaus. Ein laufender Pfeil nur an der Primäraktion von Marketing-Seiten.
-- **Austausch an Ort und Stelle:** Der neue Zustand kommt, während der alte geht, bei der Breite des längsten Texts; gemeinsame Buchstaben bleiben stehen. Doppelbilder mit `filter: blur(2px)` kaschieren. In Motion `AnimatePresence mode="popLayout"`, das Elternelement `position: relative`, `ref` durchreichen.
+- **Austausch an Ort und Stelle:** Der neue Zustand kommt, während der alte geht, bei der Breite des längsten Texts; gemeinsame Buchstaben bleiben stehen, Screenreader bekommen immer den ganzen Text. Doppelbilder mit `filter: blur(2px)` kaschieren. In Motion `AnimatePresence mode="popLayout"`, das Elternelement `position: relative`, `ref` durchreichen.
 - Aufklappendes per `clip-path` freilegen statt einblenden.
 - Pro Moment bewegt sich ein Element. Bei Panels kommt erst der Container, dann der Inhalt, ein Badge etwa 50 ms nach der Karte. Lange Wege leicht gekrümmt.
 
