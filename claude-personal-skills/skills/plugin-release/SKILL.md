@@ -11,7 +11,7 @@ In a cloud session run it in a `claude-config` checkout: attach `Neyu703/claude-
 
 ## 1. Sources
 
-Commit the changed notes and skills through `smart-commit` and push them. The user asking for the release orders this commit and push too; otherwise ask once for sources and release together.
+Commit the changed notes and skills through `smart-commit` and push them. The user asking for the release, or `learn-from-post` leading here, orders this commit and push too; otherwise ask once for sources and release together.
 
 Done when `Memory` and `skills` are clean and pushed.
 
@@ -41,4 +41,4 @@ Done when both `pushed` lines are printed.
 
 ## 4. Report
 
-Version, both commits, and what is left for the user: `claude plugin marketplace update claude-mods` on each machine, and Settings → Plugins in both claude.ai accounts.
+Version and both commits. The user updates installed plugins on their own, without a reminder.

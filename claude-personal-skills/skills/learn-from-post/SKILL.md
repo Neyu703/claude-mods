@@ -58,9 +58,9 @@ Done when each such point is in the note, handed over or asked about.
 
 ## 5. Mirror
 
-After changing any UI/UX note, run the `plugin-release` skill once per batch of links. Ask the user once for committing and pushing the note plus the release.
+After changing any UI/UX note, run the `plugin-release` skill once per batch of links. Commit, push and release without asking (approved by the user 2026-12-29).
 
-Done when the new version is on GitHub or the user postponed it, or no UI/UX note changed.
+Done when the new version is on GitHub, or no UI/UX note changed.
 
 ## 6. Report
 
