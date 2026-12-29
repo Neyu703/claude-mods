@@ -1,6 +1,6 @@
 ---
 name: app-performance
-description: 'Find and fix the cause of slow apps, APIs, database queries and pages. Use when something is slow, hangs or loads too long ("langsam", "lädt ewig", "hängt", "Performance", "optimieren" meaning runtime), and when writing or reviewing list endpoints, queries in loops, large responses or long-running requests. Not for UI animation questions (UI/UX guidelines) or code cleanup.'
+description: 'Find and fix the cause of slow apps, APIs, database queries and pages. Use when something is slow, hangs or loads too long ("langsam", "lädt ewig", "hängt", "Performance", "optimieren" meaning runtime), and when writing or reviewing list endpoints, queries in loops, large responses or long-running requests. Not for "UI/UX optimieren" or UI animation questions (UI/UX guidelines) or code cleanup.'
 ---
 
 > Generated from `~/.claude/skills/app-performance/SKILL.md` by `build.py` — edit the source, not this one.

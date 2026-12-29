@@ -1,6 +1,6 @@
 ---
 name: ui-ux-guidelines
-description: 'UI/UX rules for building, styling or reviewing any interface: website, web app, artifact, dashboard, form, component. Covers interaction states, forms, spacing, typography, colour, motion, responsive layout, accessibility, avoiding the AI look, theme switchers and progress views for long runs. Triggered by "UI bauen", "Website", "Artefakt erstellen", "Design", "schön machen".'
+description: 'UI/UX rules for building, optimising, styling or reviewing any interface; load before any UI/UX work, however small: website, web app, artifact, dashboard, form, component. Covers interaction states, forms, spacing, typography, colour, motion, responsive layout, accessibility, avoiding the AI look, theme switchers and progress views for long runs. Triggered by "UI/UX optimieren", "UI verbessern", "UI bauen", "Website", "Artefakt erstellen", "Design", "schön machen".'
 ---
 
 > Generated from `~/.claude/Memory/reference-ui-ux-guidelines.md` by `build.py` — edit the memory file, not this one.
@@ -16,10 +16,11 @@ Stand 2026-09-30, aus Primärquellen (Apple HIG, Material 3, Fluent, WCAG 2.2, N
 
 ## Pflichtlektüre je Aufgabe
 
-Trifft eine Zeile zu, die Datei **vor dem ersten Code** lesen; mehrere Zeilen können zutreffen.
+Trifft eine Zeile zu, die Datei **vor dem ersten Code und vor der ersten Empfehlung** lesen, auch wenn nur eine Einschätzung gefragt ist; mehrere Zeilen können zutreffen.
 
 | Aufgabe | Datei |
 |---|---|
+| bestehende Oberfläche optimieren, verschönern oder prüfen („UI/UX optimieren“) | alle drei: `references/motion.md`, `references/visual-design.md`, `references/form-factors.md` |
 | Animation, Übergänge, Gesten, Drag-and-drop, Ladezustände, Feedback | `references/motion.md` |
 | neues Layout, Styling, Farben, Typografie | `references/visual-design.md` |
 | neues Layout, Responsive, Navigation, native Ziele | `references/form-factors.md` |
