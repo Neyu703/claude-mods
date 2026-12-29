@@ -66,6 +66,7 @@ Nur auf Produkt-, Marketing- und Erzählseiten, nicht in Arbeitsoberflächen.
 - **Kartenstapel**: Für kurze Funktionslisten bleibt jede Karte oben haften, die nächste schiebt sich darüber, je 16 px versetzt. Nur wenn jede Karte ganz in die Bildschirmhöhe passt, sonst wird Text verdeckt; Fokussiertes nie unter einer Karte verstecken. (Dhijnw6q9AS, Einschränkungen ergänzt)
 - **Explosionsansicht**: Im Produkt-Hero zerlegt sich ein Gerät beim Scrollen in seine Teile. Nur, wenn der Aufbau das Verkaufsargument ist; die Teile sind beschriftet. (Dhijnw6q9AS)
 - **Hineinzoomen**: Ein Bild wächst, bis es den nächsten Abschnitt füllt. Höchstens einmal pro Seite für einen echten Szenenwechsel, weil großflächiger Zoom Schwindel auslösen kann; Reduced Motion → Fade. (Dhijnw6q9AS, Schwindel ergänzt)
+- **Karte wird Vollbild**: Ein Video oder Bild im Hero wirkt erst wie eine abgerundete Karte und füllt beim Scrollen die ganze Breite. Es liegt von Anfang an in voller Breite da, nur der Ausschnitt öffnet sich: `@keyframes` von `clip-path: inset(10% 16% round 36px)` zu `inset(0 round 0)`, dazu `animation: … linear both`, danach (die Kurzform setzt sie sonst zurück) `animation-timeline: view()` und `animation-range: entry 35% cover 50%`. Nie `width` animieren, das verschiebt den Text darunter; `transform: scale()` verschiebt nichts, verkleinert aber Bildinhalt und Ecken mit. Am Rand liegt nichts Wichtiges, weil es anfangs abgeschnitten ist. Ein Video mit Autoplay ist stumm und hat eine Pause-Taste (Kern, Media/Zeit). (DgrOJ2IIolB, in Chromium geprüft 2026-12-29; Pause-Taste und Rand ergänzt)
 - **Footer freilegen**: Der Inhalt hebt sich und gibt den Footer darunter frei (`sticky`, `bottom: 0`, `z-index: -1`). Nur, wenn der Footer niedriger als der Bildschirm ist, sonst ist sein oberer Teil nicht erreichbar; per Tab erreichte Links müssen sichtbar sein. (Dhijnw6q9AS, Einschränkungen ergänzt)
 
 ### Eingaben
@@ -128,6 +129,7 @@ Nur auf Produkt-, Marketing- und Erzählseiten, nicht in Arbeitsoberflächen.
 - DhU7oQGgXsM: Instagram-Reel metic.studio_official, 2026-12-24 (Karten-Hover im Apple Store)
 - DhfbdOPpnqE: Instagram-Reel fahimfaysal09, 2026-12-28 (36 Button-Effekte, nur Bild, ohne Zeitwerte)
 - Dhijnw6q9AS: Instagram-Reel shiv.remastered, 2026-12-29 (8 Scroll-Effekte mit Codeausschnitten)
+- DgrOJ2IIolB: Instagram-Reel aniakubow, 2026-12-08 (Apples aufgehendes Video mit `clip-path`; die Aussage, Skalieren verschiebe die Seite, stimmt nur für `width`)
 - 7706223781462674740: TikTok charles.unemployed, 2026-11-09 (Design-Begriffe)
 - 7724463910245502260: TikTok charles.unemployed, 2026-12-28 (10 Übergänge, ohne Zeitwerte)
 
