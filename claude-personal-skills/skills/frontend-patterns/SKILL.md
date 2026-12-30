@@ -18,6 +18,7 @@ Symptom → cause → fix.
 - **Page scrolls behind a sheet on phones:** `overscroll-behavior: contain` on the scrolling part. If iOS still slides, pin `body` with `position: fixed; top: -<scrollY>px; width: 100%` and restore the position on close without smooth scrolling.
 - **Gap beside a collapsed child** (`grid-template-rows: 0fr`, `max-height: 0`): the flex `gap` to it stays. Zero the `gap` in the collapsed state and add it to the `transition`.
 - **Ring apart from a border:** `box-shadow` always paints flush. Use an absolutely positioned `::after` with only a `border` and `inset: -Npx`.
+- **`::before` with `z-index: -1` is invisible:** it slides behind the background of an ancestor. Set `isolation: isolate` on the parent whose background should stay behind it, not on the element itself: there the layer covers the element's own background.
 - **Restored scroll position is wrong:** `scrollTop = X` animates under `scroll-behavior: smooth`, and a scroll listener saves the values in between. Set `element.style.scrollBehavior = "auto"` around the assignment, then restore the old inline value.
 - **Collapse animation clips a focus ring:** pad the `overflow: hidden` element itself.
 - **Horizontal scrollbar from the hover bleed** (`padding: Npx; margin: -Npx`): `overflow-y: auto` on an ancestor also turns `overflow-x` to `auto`. Bleed only vertically, or set `overflow-x: hidden` on that ancestor.
