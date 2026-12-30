@@ -62,6 +62,7 @@
 - Hover auf ein ruhendes Elternelement legen und das Kind bewegen, sonst flackert es.
 - **Weg zum Untermenü:** offen halten, solange der Zeiger in der konvexen Hülle aus Zeiger und den vier Ecken der Fläche ist; steht er still, reagiert der Eintrag darunter nach ~50 ms. Keine pauschale Schließverzögerung. Erst prüfen, ob die Menü-Bibliothek das kann. Klick, Tastatur und Touch öffnen es auch.
 - **Karten:** `scale(1.01)`, Schatten von `2px 4px 12px` mit 8 % auf `2px 4px 16px` mit 16 % Schwarz, 300 ms, auch bei `:focus-within`. Nicht in dichten Listen.
+- **Dehnbare Galerie** für 3–5 Bilder auf Marketing-Seiten: Das gewählte wird breiter, die anderen rücken zusammen. Auch per Fokus und Tippen, Titel immer sichtbar, Bilder mit `object-fit: cover`. Auf dem Phone stattdessen eine Wischreihe.
 - Navigations-Links: Der Unterstrich läuft links ein und rechts hinaus. Ein laufender Pfeil nur an der Primäraktion von Marketing-Seiten.
 - **Austausch an Ort und Stelle:** Der neue Zustand kommt, während der alte geht, bei der Breite des längsten Texts; gemeinsame Buchstaben bleiben stehen, Screenreader bekommen immer den ganzen Text. Doppelbilder mit `filter: blur(2px)` kaschieren. In Motion `AnimatePresence mode="popLayout"`, das Elternelement `position: relative`, `ref` durchreichen.
 - Aufklappendes per `clip-path` freilegen statt einblenden.
@@ -74,6 +75,7 @@ Nur auf Produkt-, Marketing- und Erzählseiten, höchstens zwei pro Seite.
 - **Nie bremsen oder übernehmen** (kein Scrolljacking). Beim Zurückscrollen läuft alles rückwärts. Reduced Motion zeigt sofort den Endzustand, der Inhalt ist auch ohne Effekt vollständig.
 - **Technik:** `position: sticky` und `animation-timeline: scroll()` oder `view()` hinter `@supports`, kein Scroll-Listener. Ab Chrome 115, Safari 26, Firefox 159, sonst bleibt die Seite statisch.
 - **Angeheftete Demo** für Anleitungen: Code oder Bild bleibt stehen und zeigt den aktiven Schritt. Auf kleinen oder niedrigen Bildschirmen steht sie direkt beim Schritt.
+- **Seitentitel wandert in die Kopfleiste,** sobald der große aus dem Bild ist, auch in Apps mit langen Seiten. Die Leiste behält ihre Höhe, sonst springt der Inhalt. Nur ein `h1`, die Kopie bekommt `aria-hidden`.
 - **Kartenstapel** für kurze Funktionslisten: Die Karten haften oben, je 16 px versetzt. Nur, wenn jede ganz in die Bildschirmhöhe passt; Fokussiertes liegt nie darunter.
 - **Karte wird Vollbild:** Das Bild liegt von Anfang an in voller Breite da, nur der Ausschnitt öffnet sich. `@keyframes` von `clip-path: inset(10% 16% round 36px)` zu `inset(0 round 0)`, `animation: … linear both`, erst danach `animation-timeline: view()` und `animation-range: entry 35% cover 50%`, weil die Kurzform beide zurücksetzt. Nie `width` (verschiebt den Text) oder `scale()` (verkleinert Inhalt und Ecken). Am Rand liegt nichts Wichtiges.
 - **Hineinzoomen** in ein Bild höchstens einmal pro Seite, für einen echten Szenenwechsel: Es kann Schwindel auslösen. Reduced Motion: Fade.
@@ -85,6 +87,6 @@ Nur auf Produkt-, Marketing- und Erzählseiten, höchstens zwei pro Seite.
 - **Deko ohne Zweck:** Partikel, Maus-Spotlight, Ring am Zeiger, Glow, Neon, Glanzstreifen, 3D-Kippen, umlaufende Konturen (wirken wie ein Fokusring), leuchtender Bildschirmrand, rollende Buchstaben.
 - **Springende Breite:** Buttons, die mit dem Text wachsen, schrumpfen oder zum Kreis werden.
 - **Nur mit der Maus:** magnetische Buttons, Labels erst bei Hover.
-- **Zu verspielt:** Bounce bei Alltagsaktionen, `scale(1.3)` im Bogen, Gelee- und Stempel-Buttons, Flaschengeist, hüpfende Punkte statt Spinner, komplette Farbumkehr bei Hover, Ripple außerhalb von Material.
+- **Zu verspielt:** Bounce bei Alltagsaktionen, `scale(1.3)` im Bogen, Gelee- und Stempel-Buttons, Flaschengeist, hüpfende Punkte statt Spinner, komplette Farbumkehr bei Hover, Farbvorhang beim Seitenwechsel (verzögert die Seite), Ripple außerhalb von Material.
 - **Teuer oder unlesbar:** animierter Blur auf Glas, unscharfe Ziffern, während der Nutzer den Regler zieht.
 - **Schwindel beim Scrollen:** gegenläufige Bildspalten, drehendes Kartenrad, Laufschrift im Scrolltempo.
