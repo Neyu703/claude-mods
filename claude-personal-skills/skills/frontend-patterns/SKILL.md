@@ -14,7 +14,7 @@ Symptom → cause → fix.
 
 - **Animation snaps or jumps:** animate `padding` or `transform`, not `justify-content`, grid `fr` units or margin hacks. Wire chevron and drawer rotations on both open and close.
 - **Double scrollbar:** before a container gets `overflow: auto`, check that no descendant already scrolls.
-- **Page jumps sideways when a dialog opens:** `overflow: hidden` on `html` removes the scrollbar (about 15 px on Windows). Set `scrollbar-gutter: stable` on `html`; without it, pad the page and every fixed bar by `innerWidth - documentElement.clientWidth` while the dialog is open. `showModal()` alone does not lock the page.
+- **Page jumps sideways** when a dialog opens or a short view or tab changes to a long one: the scrollbar goes or comes (about 15 px on Windows). Set `scrollbar-gutter: stable` on `html`, on `body` it does nothing. For dialogs before Safari 18.2, pad the page and every fixed bar by `innerWidth - documentElement.clientWidth` while the dialog is open. `showModal()` alone does not lock the page.
 - **Page scrolls behind a sheet on phones:** `overscroll-behavior: contain` on the scrolling part. If iOS still slides, pin `body` with `position: fixed; top: -<scrollY>px; width: 100%` and restore the position on close without smooth scrolling.
 - **Gap beside a collapsed child** (`grid-template-rows: 0fr`, `max-height: 0`): the flex `gap` to it stays. Zero the `gap` in the collapsed state and add it to the `transition`.
 - **Ring apart from a border:** `box-shadow` always paints flush. Use an absolutely positioned `::after` with only a `border` and `inset: -Npx`.
