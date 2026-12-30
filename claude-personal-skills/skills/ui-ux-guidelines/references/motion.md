@@ -22,7 +22,7 @@
 8. **Squash and stretch:** höchstens dezent, etwa ein Schalterknopf, der sich unterwegs um 12 % streckt und schmaler wird.
 9. **Rubber banding:** Der Widerstand wächst hinter dem Rand, dann federt es zurück. `overscroll-behavior` bewusst wählen.
 10. **Labor illusion:** nur echte Verarbeitungsschritte zeigen, keine künstliche Wartezeit.
-11. **Doherty threshold:** Feedback ab etwa 400 ms, ab zehn Sekunden ein voraussichtliches Ende.
+11. **Doherty threshold:** Feedback ab etwa 400 ms. Ab zehn Sekunden Balken statt Spinner, mit voraussichtlichem Ende, dem laufenden Schritt („30 von 50 Fotos“) und Abbrechen, das aufräumt oder sagt, was bleibt.
 12. **Anticipation:** kurz ankündigen, ohne die Reaktion zu verzögern.
 13. **Skeleton screens:** nur bei bekanntem Layout und mit identischen Maßen, dann überblenden. Uploads und Konvertierung zeigen echten Fortschritt.
 14. **Fitts’s law:** große, nahe Ziele, Trefferfläche per Padding.
@@ -53,6 +53,7 @@
 - **Optimistic Update** für Kleines und Umkehrbares: sofort zeigen, bei Fehler sichtbar zurück und den Grund nennen. Nicht für Zahlung, Versand oder Löschen ohne Undo.
 - **Bestätigen am Ort:** Der Button selbst wird „Kopiert ✓“ (gleiche Breite, `aria-live`), erst nach echtem Erfolg, ohne zusätzlichen Toast. Wichtiges pulsiert genau einmal.
 - **Messbarer Fortschritt** füllt den Button von links mit Prozent, der Text bleibt auf beiden Farbflächen lesbar; sonst Spinner. Stepper: erst die Linie, dann der nächste Schritt.
+- **Balken steht nie kurz vor Schluss:** Schritte nach Dauer gewichten, langsame zuerst, wo die Reihenfolge frei ist. Steht der Wert länger still, zählt sichtbar die Zeit weiter.
 - **Abgelehnte Eingabe** darf einmal kurz schütteln, zusätzlich zur Meldung am Feld.
 - **Umschalter** („Folgen“ → „Gefolgt“) wechseln Text und Füllung. Für Screenreader entweder der Text oder `aria-pressed`, nicht beides.
 
@@ -84,7 +85,7 @@ Nur auf Produkt-, Marketing- und Erzählseiten, höchstens zwei pro Seite.
 
 ## Lass
 
-- **Deko ohne Zweck:** Partikel, Maus-Spotlight, Ring am Zeiger, Glow, Neon, Glanzstreifen, 3D-Kippen, umlaufende Konturen (wirken wie ein Fokusring), leuchtender Bildschirmrand, rollende Buchstaben.
+- **Deko ohne Zweck:** Partikel, Maus-Spotlight, Ring am Zeiger, Glow, Neon, Glanzstreifen, 3D-Kippen, umlaufende Konturen (wirken wie ein Fokusring), leuchtender Bildschirmrand, rollende Buchstaben, rückwärts laufende Streifen im Balken (wirkt nur schneller).
 - **Springende Breite:** Buttons, die mit dem Text wachsen, schrumpfen oder zum Kreis werden.
 - **Nur mit der Maus:** magnetische Buttons, Labels erst bei Hover.
 - **Zu verspielt:** Bounce bei Alltagsaktionen, `scale(1.3)` im Bogen, Gelee- und Stempel-Buttons, Flaschengeist, hüpfende Punkte statt Spinner, komplette Farbumkehr bei Hover, Farbvorhang beim Seitenwechsel (verzögert die Seite), Ripple außerhalb von Material.
