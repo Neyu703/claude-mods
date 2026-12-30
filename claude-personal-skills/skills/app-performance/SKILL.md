@@ -26,6 +26,7 @@ Done when the slow step is named with its baseline, or marked as not measured.
 | Too many queries (N+1, query in a loop) | batch, join, cache | Cache only with a clear invalidation rule and never across users; a client cache is the last resort, not the first idea. Joins can multiply rows. |
 | One slow query | index, fewer columns, paginate | Indexes cost write time. A function on the column or an implicit conversion (NVARCHAR parameter against VARCHAR column, typical with pyodbc) can prevent the index seek. Deep OFFSET pages stay slow: use keyset. Paging needs a stable sort. |
 | Huge responses | compress, trim fields, stream | |
+| Fine with test data, slow with thousands of rows: list search in a loop (`includes`, `find`, `x in list`, `in_array`) | build a `Set` or `Map` once before the loop (Python `set`/`dict`, PHP array keys) | Sets of objects compare by reference in JavaScript: use the ID as the key. Pointless for a few dozen items. |
 | Slow work in the request | scheduled job, queue, background worker | Status and errors stay visible to the user; jobs are idempotent. FastAPI `BackgroundTasks` run in the same process and are lost on restart. Blocking calls in `async def` stall the event loop. |
 | Users far from the server | edge cache, CDN, second region | Public apps only, skip for company network apps. Never cache personal responses publicly. |
 | Slow page | lazy load, less JavaScript (code splitting, replace heavy dependencies), smaller images | Do not lazy-load images visible at once. Virtualise long lists. |

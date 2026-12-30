@@ -27,7 +27,8 @@ Symptom → cause → fix.
 
 ## Browser tabs
 
-- **Other tabs stay logged in or show old data:** `const channel = new BroadcastChannel("auth")` in every tab, `channel.postMessage({ type: "LOGOUT" })` in one, `channel.onmessage` in the others, `channel.close()` on cleanup. The sending object gets nothing, so act there directly. It reaches only open tabs of the same origin and browser profile: the server still ends the session, and a new tab asks it on load. Other devices need server push.
+- **Other tabs show an old value** (theme, cart) that lives in `localStorage`: listen to `storage` on `window` and apply `event.newValue`. It fires only in the other tabs and only when the value changes; `key` is `null` after `clear()`. New tabs read the current value on load.
+- **Other tabs miss an event** (logout, reload data): `const channel = new BroadcastChannel("auth")` in every tab, `channel.postMessage({ type: "LOGOUT" })` in one, `channel.onmessage` in the others, `channel.close()` on cleanup. The sending object gets nothing, so act there directly. It reaches only open tabs of the same origin and browser profile: the server still ends the session, and a new tab asks it on load. Other devices need server push.
 
 ## React Native and React Native Web
 
