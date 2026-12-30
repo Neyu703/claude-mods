@@ -34,7 +34,7 @@ Bei jeder Aufgabe, die Sichtbares ändert oder bewertet, auch bei einer einzelne
 
 ## Grundregeln
 
-- **Hierarchie:** Wichtigstes oben. Gruppieren über Abstand, dann Fläche, zuletzt Linien. Eine Primäraktion pro Ansicht, selten Gebrauchtes erst auf Anfrage.
+- **Hierarchie:** Wichtigstes oben. Gruppieren über Abstand, dann Fläche, zuletzt Linien. Eine Primäraktion pro Ansicht, pro Schritt nur das Nötige, selten Gebrauchtes erst auf Anfrage.
 - **Raster:** Vielfache von 4. Radien konzentrisch: innen = max(0, außen − Abstand). Asymmetrische Icons (Play, Pfeile) um 1–2 px optisch zentrieren, auf der Icon-Seite eines Buttons weniger Padding.
 - **Ziele:** ≥44–48 px bei Touch, ≥24 px bei Maus, ohne Überlappung. Darf das Layout nicht wachsen, vergrößert ein unsichtbares `::before` die Trefferfläche.
 - **Typo:** 1–2 Schriften, 50–75 Zeichen pro Zeile auch auf Ultrawide, linksbündig, ≥12 px, Fließtext nie in Light. Vergrößerter Text darf umbrechen, nie abgeschnitten werden.
@@ -89,11 +89,10 @@ Verräterisch ist die Häufung. Jeden Treffer bewusst begründen oder ersetzen.
 - **Icons:** generische Thin-Line-Icons, Emoji als Icon, Pfeil auf jedem Button, Sparkles als KI-Zeichen. Eine passende Familie wählen, die Funktion beim Namen nennen.
 - **Texte:** austauschbare Slogans, Zwei-Wort-Sätze im Doppelpack, Verneinungs-Slogans („Kein Chaos, kein Lärm“), Stimmungswörter („nahtlos“, „leise“), Dreierlisten, Gedankenstrich-Ketten, Schlagwortreihen mit Punkten, Punkt am Ende von Titeln, eine Unterzeile, die nur die Überschrift wiederholt. Jede Zeile so schreiben, dass nur dieses Produkt sie sagen könnte.
 - **Belege:** nie erfundene Bewertungen, Kennzahlen, Kundenstimmen oder Firmenlogos. Nur echte, mit Einwilligung und vollem Namen, sonst weglassen. Keine verträumten KI-Fotos, lieber echte Screenshots oder kein Bild.
-- **Nur Happy Path** und alles gleichzeitig sichtbar: Zustände bauen, pro Schritt nur das Nötige zeigen.
 
 ## Web/React-Checkliste
 
-- Tokens als CSS Custom Properties. Abstände 4/8/12/16/24/32/48, Radien 4–8 für Controls, 12–16 für Karten und Dialoge. Größen in `rem`, Body 16–17 px, Headlines per `clamp()`.
+- Tokens als CSS Custom Properties. Abstände 4/8/12/16/24/32/48, Radien 4–8 für Controls, 12–16 für Karten und Dialoge. Größen in `rem`, Body 16–17 px.
 - Breakpoints 600/840/1200/1600, Container Queries für Komponenten, `(max-height: 480px)` für Phone quer. `svh` für bildschirmfüllende Bereiche, `dvh` springt mit der Browserleiste.
 - Kein seitliches Scrollen bei 320 px: `overflow-wrap: anywhere`, breite Tabellen im eigenen Container, nie `overflow-x: hidden` auf `body`.
 - Semantisches HTML, Labels an allen Feldern, Fehler per `aria-describedby`.

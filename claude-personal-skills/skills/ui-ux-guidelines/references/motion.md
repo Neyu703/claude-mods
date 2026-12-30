@@ -22,12 +22,12 @@
 8. **Squash and stretch:** höchstens dezent, etwa ein Schalterknopf, der sich unterwegs um 12 % streckt und schmaler wird.
 9. **Rubber banding:** Der Widerstand wächst hinter dem Rand, dann federt es zurück. `overscroll-behavior` bewusst wählen.
 10. **Labor illusion:** nur echte Verarbeitungsschritte zeigen, keine künstliche Wartezeit.
-11. **Doherty threshold:** Feedback ab etwa 400 ms. Ab zehn Sekunden Balken statt Spinner, mit voraussichtlichem Ende, dem laufenden Schritt („30 von 50 Fotos“) und Abbrechen, das aufräumt oder sagt, was bleibt.
+11. **Doherty threshold:** Feedback ab etwa 400 ms, ab zehn Sekunden ein Balken statt Spinner (siehe Fortschritt).
 12. **Anticipation:** kurz ankündigen, ohne die Reaktion zu verzögern.
-13. **Skeleton screens:** nur bei bekanntem Layout und mit identischen Maßen, dann überblenden. Uploads und Konvertierung zeigen echten Fortschritt.
+13. **Skeleton screens:** nur bei bekanntem Layout und mit identischen Maßen, dann überblenden.
 14. **Fitts’s law:** große, nahe Ziele, Trefferfläche per Padding.
 15. **Von Restorff effect:** eine einzige hervorgehobene Primäraktion.
-16. **Change blindness:** Status und Fehler nahe am Fokus, keine gleichzeitigen Wechsel.
+16. **Change blindness:** Status und Fehler nahe am Fokus, keine gleichzeitigen Wechsel. Eine abgelehnte Eingabe darf zusätzlich zur Meldung einmal kurz schütteln.
 17. **Interruptible motion:** Eingaben sind nie gesperrt. Festgehaltenes folgt dem Zeiger ohne Übergang. Ein halb offenes Menü läuft vom sichtbaren Stand zurück: CSS-Transition statt `@keyframes`, bei Gesten eine Feder.
 18. **Peak-end rule:** Fehler, Wartezeit und Abschluss besonders gestalten.
 19. **Fling:** Geschwindigkeit zählt neben Distanz. Endpunkt = Position + (v / 1000) · d / (1 − d), v in px/s, d etwa 0,998. Am nächstgelegenen Ziel des Endpunkts einrasten, die Feder startet mit v.
@@ -35,10 +35,10 @@
 ## Navigation und Listen
 
 - Tab-Markierung gleitet, Position und Breite zusammen; Text darunter wechselt die Farbe an ihrer Kante. Vorwärts kommt von rechts, zurück von links, in RTL gespiegelt. Ein neues Theme breitet sich kreisförmig vom Schalter aus.
+- **Seitentitel wandert in die Kopfleiste,** sobald der große aus dem Bild ist, auch in Apps mit langen Seiten. Die Leiste behält ihre Höhe, sonst springt der Inhalt. Nur ein `h1`, die Kopie bekommt `aria-hidden`.
 - Lupe wird Suchfeld nur bei Platzmangel: sofort fokussiert, Escape schließt und gibt den Fokus zurück, mit Text klappt es nicht zu.
 - Swipe-Aktion erscheint proportional zum Finger und rastet ein. Mehrfachauswahl sammelt sich zum Stapel mit Zähler. Beim Ziehen machen die anderen Platz.
-- Umsortierte Zeilen wandern sichtbar, die betroffene bleibt markiert; nicht bei langen oder oft sortierten Tabellen.
-- Letzter Eintrag weg: erst klappt die Zeile zu, dann steigt der Empty State auf. Undo bringt den Eintrag sichtbar an dieselbe Stelle zurück.
+- Umsortierte Zeilen wandern sichtbar, die betroffene bleibt markiert; nicht bei langen oder oft sortierten Tabellen. Undo bringt Gelöschtes sichtbar an dieselbe Stelle zurück. Ist der letzte Eintrag weg, klappt erst die Zeile zu, dann steigt der Empty State auf.
 
 ## Eingaben und Gesten
 
@@ -51,23 +51,18 @@
 ## Feedback und Laden
 
 - **Optimistic Update** für Kleines und Umkehrbares: sofort zeigen, bei Fehler sichtbar zurück und den Grund nennen. Nicht für Zahlung, Versand oder Löschen ohne Undo.
-- **Bestätigen am Ort:** Der Button selbst wird „Kopiert ✓“ (gleiche Breite, `aria-live`), erst nach echtem Erfolg, ohne zusätzlichen Toast. Wichtiges pulsiert genau einmal.
-- **Messbarer Fortschritt** füllt den Button von links mit Prozent, der Text bleibt auf beiden Farbflächen lesbar; sonst Spinner. Stepper: erst die Linie, dann der nächste Schritt.
+- **Der Button meldet selbst,** bei gleicher Breite und erst nach echtem Erfolg: „Kopiert ✓“ mit `aria-live`, ohne zusätzlichen Toast. Wichtiges pulsiert genau einmal. Umschalter („Folgen“ → „Gefolgt“) wechseln Text und Füllung, für Screenreader entweder den Text oder `aria-pressed`, nicht beides.
+- **Fortschritt** zeigt nur echte Werte. Kurz und messbar: Der Button füllt sich von links mit Prozent, der Text bleibt auf beiden Farbflächen lesbar. Ab zehn Sekunden: Balken mit laufendem Schritt („30 von 50 Fotos“), voraussichtlichem Ende und Abbrechen, das aufräumt oder sagt, was bleibt.
 - **Balken steht nie kurz vor Schluss:** Schritte nach Dauer gewichten, langsame zuerst, wo die Reihenfolge frei ist. Steht der Wert länger still, zählt sichtbar die Zeit weiter.
-- **Abgelehnte Eingabe** darf einmal kurz schütteln, zusätzlich zur Meldung am Feld.
-- **Umschalter** („Folgen“ → „Gefolgt“) wechseln Text und Füllung. Für Screenreader entweder der Text oder `aria-pressed`, nicht beides.
 
 ## Hover, Menüs und Austausch
 
-- Ist ein Tooltip offen, kommt der nächste ohne Verzögerung.
-- Hover auf ein ruhendes Elternelement legen und das Kind bewegen, sonst flackert es.
+- **Hover** auf ein ruhendes Elternelement legen und das Kind bewegen, sonst flackert es. Ist ein Tooltip offen, kommt der nächste ohne Verzögerung.
 - **Weg zum Untermenü:** offen halten, solange der Zeiger in der konvexen Hülle aus Zeiger und den vier Ecken der Fläche ist; steht er still, reagiert der Eintrag darunter nach ~50 ms. Keine pauschale Schließverzögerung. Erst prüfen, ob die Menü-Bibliothek das kann. Klick, Tastatur und Touch öffnen es auch.
-- **Karten:** `scale(1.01)`, Schatten von `2px 4px 12px` mit 8 % auf `2px 4px 16px` mit 16 % Schwarz, 300 ms, auch bei `:focus-within`. Nicht in dichten Listen.
+- **Karten und Links:** Karten mit `scale(1.01)`, Schatten von `2px 4px 12px` mit 8 % auf `2px 4px 16px` mit 16 % Schwarz, 300 ms, auch bei `:focus-within`, nicht in dichten Listen. Bei Navigations-Links läuft der Unterstrich links ein und rechts hinaus. Ein laufender Pfeil nur an der Primäraktion von Marketing-Seiten.
 - **Dehnbare Galerie** für 3–5 Bilder auf Marketing-Seiten: Das gewählte wird breiter, die anderen rücken zusammen. Auch per Fokus und Tippen, Titel immer sichtbar, Bilder mit `object-fit: cover`. Auf dem Phone stattdessen eine Wischreihe.
-- Navigations-Links: Der Unterstrich läuft links ein und rechts hinaus. Ein laufender Pfeil nur an der Primäraktion von Marketing-Seiten.
 - **Austausch an Ort und Stelle:** Der neue Zustand kommt, während der alte geht, bei der Breite des längsten Texts; gemeinsame Buchstaben bleiben stehen, Screenreader bekommen immer den ganzen Text. Doppelbilder mit `filter: blur(2px)` kaschieren. In Motion `AnimatePresence mode="popLayout"`, das Elternelement `position: relative`, `ref` durchreichen.
-- Aufklappendes per `clip-path` freilegen statt einblenden.
-- Pro Moment bewegt sich ein Element. Bei Panels kommt erst der Container, dann der Inhalt, ein Badge etwa 50 ms nach der Karte. Lange Wege leicht gekrümmt.
+- **Reihenfolge:** Pro Moment bewegt sich ein Element. Erst der Container, dann der Inhalt, ein Badge etwa 50 ms nach der Karte, im Stepper erst die Linie, dann der nächste Schritt. Aufklappendes per `clip-path` freilegen statt einblenden. Lange Wege leicht gekrümmt.
 
 ## Scroll-Effekte
 
@@ -76,18 +71,14 @@ Nur auf Produkt-, Marketing- und Erzählseiten, höchstens zwei pro Seite.
 - **Nie bremsen oder übernehmen** (kein Scrolljacking). Beim Zurückscrollen läuft alles rückwärts. Reduced Motion zeigt sofort den Endzustand, der Inhalt ist auch ohne Effekt vollständig.
 - **Technik:** `position: sticky` und `animation-timeline: scroll()` oder `view()` hinter `@supports`, kein Scroll-Listener. Ab Chrome 115, Safari 26, Firefox 159, sonst bleibt die Seite statisch.
 - **Angeheftete Demo** für Anleitungen: Code oder Bild bleibt stehen und zeigt den aktiven Schritt. Auf kleinen oder niedrigen Bildschirmen steht sie direkt beim Schritt.
-- **Seitentitel wandert in die Kopfleiste,** sobald der große aus dem Bild ist, auch in Apps mit langen Seiten. Die Leiste behält ihre Höhe, sonst springt der Inhalt. Nur ein `h1`, die Kopie bekommt `aria-hidden`.
 - **Kartenstapel** für kurze Funktionslisten: Die Karten haften oben, je 16 px versetzt. Nur, wenn jede ganz in die Bildschirmhöhe passt; Fokussiertes liegt nie darunter.
 - **Karte wird Vollbild:** Das Bild liegt von Anfang an in voller Breite da, nur der Ausschnitt öffnet sich. `@keyframes` von `clip-path: inset(10% 16% round 36px)` zu `inset(0 round 0)`, `animation: … linear both`, erst danach `animation-timeline: view()` und `animation-range: entry 35% cover 50%`, weil die Kurzform beide zurücksetzt. Nie `width` (verschiebt den Text) oder `scale()` (verkleinert Inhalt und Ecken). Am Rand liegt nichts Wichtiges.
-- **Hineinzoomen** in ein Bild höchstens einmal pro Seite, für einen echten Szenenwechsel: Es kann Schwindel auslösen. Reduced Motion: Fade.
-- **Explosionsansicht** eines Geräts nur, wenn der Aufbau das Verkaufsargument ist, mit beschrifteten Teilen.
+- **Nur in Sonderfällen:** Hineinzoomen in ein Bild höchstens einmal pro Seite, für einen echten Szenenwechsel, weil es Schwindel auslösen kann. Explosionsansicht eines Geräts nur, wenn der Aufbau das Verkaufsargument ist, mit beschrifteten Teilen.
 - **Footer freilegen** (`sticky`, `bottom: 0`, `z-index: -1`) nur, wenn er niedriger als der Bildschirm ist und per Tab erreichte Links sichtbar sind.
 
 ## Lass
 
-- **Deko ohne Zweck:** Partikel, Maus-Spotlight, Ring am Zeiger, Glow, Neon, Glanzstreifen, 3D-Kippen, umlaufende Konturen (wirken wie ein Fokusring), leuchtender Bildschirmrand, rollende Buchstaben, rückwärts laufende Streifen im Balken (wirkt nur schneller).
-- **Springende Breite:** Buttons, die mit dem Text wachsen, schrumpfen oder zum Kreis werden.
-- **Nur mit der Maus:** magnetische Buttons, Labels erst bei Hover.
+- **Deko ohne Zweck** (mehr im Kern, Anti-KI-Look): Maus-Spotlight, Ring am Zeiger, Neon, Glanzstreifen, 3D-Kippen, umlaufende Konturen (wirken wie ein Fokusring), leuchtender Bildschirmrand, rollende Buchstaben, rückwärts laufende Streifen im Balken (wirkt nur schneller).
+- **Buttons,** die mit dem Text wachsen, schrumpfen oder zum Kreis werden (die Breite springt), magnetisch sind oder ihr Label erst bei Hover zeigen (nur mit der Maus).
 - **Zu verspielt:** Bounce bei Alltagsaktionen, `scale(1.3)` im Bogen, Gelee- und Stempel-Buttons, Flaschengeist, hüpfende Punkte statt Spinner, komplette Farbumkehr bei Hover, Farbvorhang beim Seitenwechsel (verzögert die Seite), Ripple außerhalb von Material.
-- **Teuer oder unlesbar:** animierter Blur auf Glas, unscharfe Ziffern, während der Nutzer den Regler zieht.
-- **Schwindel beim Scrollen:** gegenläufige Bildspalten, drehendes Kartenrad, Laufschrift im Scrolltempo.
+- **Teuer, unlesbar oder schwindelerregend:** animierter Blur auf Glas, unscharfe Ziffern, während der Nutzer den Regler zieht, gegenläufige Bildspalten, drehendes Kartenrad, Laufschrift im Scrolltempo.

@@ -12,14 +12,14 @@ Layout und Hierarchie erst in Graustufen, dann Icons, Schatten, Farbe. Großzüg
 
 ## Tiefe
 
-- Trennen erst über Hintergrundstufe, Schatten oder Abstand, dann über Rahmen: Listenblöcke leicht tönen, statt jede Zeile zu umranden. Eingabefelder und Bedienelemente behalten eine Grenze mit 3:1. Licht kommt von oben, je größer die schwebende Fläche, desto tiefer der Schatten.
+- Listenblöcke leicht tönen, statt jede Zeile zu umranden. Eingabefelder und Bedienelemente behalten eine Grenze mit 3:1. Licht kommt von oben, je größer die schwebende Fläche, desto tiefer der Schatten.
 - Schwebendes: weicher Umgebungsschatten, enger Kontaktschatten, feine helle Kante oben. Auf Dunkel z. B. `0 24px 48px -12px #00000073` und `0 2px 4px #00000099`. Nicht auf jeder Karte.
 - Dark Mode: näher am Betrachter heißt hellere Fläche. Auf farbigem Grund den Schatten im Farbton tönen.
 - Modaler Dialog dunkelt den Hintergrund ab, ein Panel zum Weiterarbeiten nicht.
 
 ## Typografie
 
-- Skala mit einem Verhältnis (1,2 bis 1,5) und etwa fünf Größen. `clamp()` immer mit `rem`-Anteil, `clamp(2rem, 1rem + 5vw, 4rem)`, sonst wächst die Schrift beim Zoomen nicht mit. Zeilenhöhe: UI 1,2–1,4, Fließtext 1,4–1,8, große Überschriften 1,05–1,2.
+- Skala mit einem Verhältnis (1,2 bis 1,5) und etwa fünf Größen. Headlines per `clamp()`, immer mit `rem`-Anteil: `clamp(2rem, 1rem + 5vw, 4rem)`, sonst wächst die Schrift beim Zoomen nicht mit. Zeilenhöhe: UI 1,2–1,4, Fließtext 1,4–1,8, große Überschriften 1,05–1,2.
 - Laufweite nach Größe: Überschriften um −0,02em, Fließtext 0, sehr Kleines leicht weiter.
 - `tabular-nums` für Spalten und Live-Werte, `slashed-zero` für Artikel- und Ticketnummern, `text-wrap: balance` für Überschriften, `pretty` für Absätze. Große Zitate mit hängendem Anführungszeichen.
 - Anführungszeichen und Apostroph passend zur Sprache: deutsch „…“ und ’, englisch “…” und ’. Gerade nur in Code und kopierbaren Werten.
