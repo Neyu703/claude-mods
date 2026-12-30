@@ -15,7 +15,7 @@ Layout und Hierarchie erst in Graustufen, dann Icons, Schatten, Farbe. Großzüg
 
 - Listenblöcke leicht tönen, statt jede Zeile zu umranden. Eingabefelder und Bedienelemente behalten eine Grenze mit 3:1. Licht kommt von oben, je größer die schwebende Fläche, desto tiefer der Schatten.
 - Schwebendes: weicher Umgebungsschatten, enger Kontaktschatten, feine helle Kante oben. Auf Dunkel z. B. `0 24px 48px -12px #00000073` und `0 2px 4px #00000099`. Nicht auf jeder Karte.
-- **Glas** (wo erlaubt, siehe Kern): Unschärfe und Tönung aller Flächen aus einer Variablen rechnen, z. B. `blur(calc(2px + var(--glass) * 22px))`. Tönung mindestens 50 % Weiß unter schwarzem, 55 % Schwarz unter weißem Text, sonst entscheidet der Hintergrund über die Lesbarkeit.
+- **Glas** (wo erlaubt, siehe Kern): `backdrop-filter` immer mit `saturate(180%)` und heller 1px-Kante (`rgb(255 255 255 / 0.5)`), sonst wirkt es grau. Unschärfe und Tönung aller Flächen aus einer Variablen rechnen, z. B. `blur(calc(2px + var(--glass) * 22px))`. Tönung mindestens 50 % Weiß unter schwarzem, 55 % Schwarz unter weißem Text, sonst entscheidet der Hintergrund über die Lesbarkeit.
 - **Schein aus dem Bild:** nur hinter dem einen Cover oder Video, um das es gerade geht (Player, Detailseite), am besten auf Dunkel. Unscharfe Kopie dahinter: `blur(40px) saturate(1.8)`, `scale: 1.1`, nicht animiert. Nie in Listen, hinter Karten oder Buttons.
 - Dark Mode: näher am Betrachter heißt hellere Fläche. Auf farbigem Grund den Schatten im Farbton tönen.
 - Modaler Dialog dunkelt den Hintergrund ab, ein Panel zum Weiterarbeiten nicht.
