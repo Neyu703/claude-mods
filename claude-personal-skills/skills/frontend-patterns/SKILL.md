@@ -1,6 +1,6 @@
 ---
 name: frontend-patterns
-description: Frontend gotchas for CSS, animation and React Native Web. Load before CSS, animation or RN-Web UI work.
+description: Frontend gotchas for CSS, animation, React Native Web and state shared between browser tabs. Load before CSS, animation or RN-Web UI work and before syncing tabs (logout, theme, cart).
 ---
 
 > Generated from `~/.claude/skills/frontend-patterns/SKILL.md` by `build.py` — edit the source, not this one.
@@ -24,6 +24,10 @@ Symptom → cause → fix.
 - **`display: contents` loses `gap`** in some browsers: give the wrapper its own grid or flex with `gap`.
 - **`[hidden]` element stays visible:** a class that sets `display` wins. Add `&[hidden] { display: none; }` to every such class.
 - **Before a large CSS split or move:** grep the class usage repo-wide, template macros included, and check that every page still loads the file its markup needs.
+
+## Browser tabs
+
+- **Other tabs stay logged in or show old data:** `const channel = new BroadcastChannel("auth")` in every tab, `channel.postMessage({ type: "LOGOUT" })` in one, `channel.onmessage` in the others, `channel.close()` on cleanup. The sending object gets nothing, so act there directly. It reaches only open tabs of the same origin and browser profile: the server still ends the session, and a new tab asks it on load. Other devices need server push.
 
 ## React Native and React Native Web
 
