@@ -42,6 +42,7 @@ Layout und Hierarchie erst in Graustufen, dann Icons, Schatten, Farbe. Großzüg
 - **Eine Bedeutung pro Farbe:** Ist Rot Löschen und Fehler, wird „Neu“ nicht rot. Der Akzent kehrt an wenigen verwandten Stellen wieder (Primäraktion, aktiver Navigationspunkt, wichtigste Datenlinie), nie als Deko.
 - **Kombinieren:** Nachbarn auf dem Farbkreis oder ein Gegenpol als einzelner Akzent. Diagramm: eine Farbe je Datenreihe, der Gegenpol nur für den hervorgehobenen Wert. Müssen Kategorien unterscheidbar sein, Helligkeit staffeln und direkt beschriften.
 - Abstufungen in OKLCH: Hue konstant, Helligkeit gleichmäßig, Chroma an den Enden zurück. Kontrast danach prüfen.
+- **Zustandsfarben ableiten** statt eigene Hexwerte: Hover `color-mix(in oklab, var(--accent) 90%, black)`, Pressed 80 %, getönte Fläche 12 % mit `var(--surface)`. Unter heller Schrift dunkler mischen, nie heller, sonst sinkt der Kontrast.
 - Begründete Verläufe (Scrim) mit mehreren Stufen und Ease-Kurve, sonst sieht man die Kante.
 
 ## Text auf einen Blick
