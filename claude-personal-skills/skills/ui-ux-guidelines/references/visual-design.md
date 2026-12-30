@@ -8,12 +8,14 @@ Layout und Hierarchie erst in Graustufen, dann Icons, Schatten, Farbe. Großzüg
 
 - **Nähe** schlägt Farbe und Form: Zusammengehöriges eng (8 px Label–Feld), Getrenntes weit (32 px zwischen Abschnitten), dann braucht es keine Linien. Drei Abstände pro Ansicht (8/16/32) reichen meist, krumme Werte (13, 15, 19) auf die Skala ziehen. Abstand wächst mit der Schrift: unter einem 48-px-Titel rund 32 px.
 - **Fläche** nur, wo Gruppierung nötig ist. **Gleiches Aussehen** heißt gleiche Funktion. Wenige gemeinsame Fluchtlinien, eine einzelne abweichende Kante wirkt wie ein Fehler. Abgeschnittene Ränder zeigen „scrollbar“.
+- **Einstellungen:** ab etwa sieben Zeilen Gruppen mit Titel. Der aktuelle Wert steht in der Zeile („Sprache: Deutsch“). Ein Pfeil heißt „öffnet eine Seite“, Schalter und Aktionen wie „Abmelden“ haben keinen. „Konto löschen“ steht ganz unten, allein, in roter Schrift, mit Bestätigung.
 - Interaktives bleibt über Kontrast und Form erkennbar. Hover- und Auswahlflächen ragen seitlich über den Text hinaus, der Text bleibt auf der Fluchtlinie.
 
 ## Tiefe
 
 - Listenblöcke leicht tönen, statt jede Zeile zu umranden. Eingabefelder und Bedienelemente behalten eine Grenze mit 3:1. Licht kommt von oben, je größer die schwebende Fläche, desto tiefer der Schatten.
 - Schwebendes: weicher Umgebungsschatten, enger Kontaktschatten, feine helle Kante oben. Auf Dunkel z. B. `0 24px 48px -12px #00000073` und `0 2px 4px #00000099`. Nicht auf jeder Karte.
+- **Schein aus dem Bild:** nur hinter dem einen Cover oder Video, um das es gerade geht (Player, Detailseite), am besten auf Dunkel. Unscharfe Kopie dahinter: `blur(40px) saturate(1.8)`, `scale: 1.1`, nicht animiert. Nie in Listen, hinter Karten oder Buttons.
 - Dark Mode: näher am Betrachter heißt hellere Fläche. Auf farbigem Grund den Schatten im Farbton tönen.
 - Modaler Dialog dunkelt den Hintergrund ab, ein Panel zum Weiterarbeiten nicht.
 
