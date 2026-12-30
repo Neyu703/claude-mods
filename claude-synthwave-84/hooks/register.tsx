@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeMessageRule, ThemeSetArgs, ThemeSound, ThemeStyle, Timer } from 'claude-code'
 
 import type { CallLabel, Mode } from '../types'
+import { drawAura, hasAura } from './aura'
 import { makeColors } from './make-colors.js'
 import { drawHorizon, drawScene, frameColorsOf, sceneColorsOf } from './scene'
 
@@ -29,9 +30,10 @@ const BACKDROP = {
   },
 } as const
 
-// With a phone attached the backdrop becomes a scene a hook draws; no veil over it.
+// With a phone attached, or a palette with a glow of its own, the backdrop becomes a scene a
+// hook draws; no veil over it.
 const SCENE_NAME = 'synthwave-sun'
-const MOBILE_BACKDROP = { backdrop: { scene: SCENE_NAME, glass: false } } as const
+const SCENE_BACKDROP = { backdrop: { scene: SCENE_NAME, glass: false } } as const
 
 const bubble: ThemeMessageRule = { radius: 10, padding: 14, borderWidth: 1 }
 const text = { Text: { fontSize: 15, lineHeight: 24 }, Heading: { color: 'text-accent' } } as const
@@ -349,8 +351,9 @@ function sceneFor(palette: Palette): string {
   return known
 }
 
-// What the desktop app draws while the backdrop is a scene: BACKDROP's gradient again,
-// with the colors its palette names stand for.
+// What the desktop app draws while the backdrop is a scene: in dark mode the palette's glow
+// where it has one, otherwise BACKDROP's gradient again with the colors its palette names
+// stand for.
 function drawGradient(palette: Palette): string {
   const { theme } = lookOf(palette)
   const css = (mode: 'light' | 'dark'): string => {
@@ -366,11 +369,23 @@ function drawGradient(palette: Palette): string {
   }
   const stops = BACKDROP.backdrop.gradient.stops.map((stop, index) => `<stop class="s${index}" offset="${stop.at}"/>`).join('')
 
+  const open = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"'
+  const linear = `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>`
+  const aura = drawAura(palette)
+
+  if (aura === undefined) {
+    return (
+      `${open} viewBox="0 0 1 1" preserveAspectRatio="none">` +
+      `<style>${css('dark')}@media (prefers-color-scheme: light){${css('light')}}</style>` +
+      `<defs>${linear}</defs><rect width="1" height="1" fill="url(#g)"/></svg>`
+    )
+  }
+
+  // Light mode keeps the calm gradient, laid over the glow.
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">' +
-    `<style>${css('dark')}@media (prefers-color-scheme: light){${css('light')}}</style>` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient></defs>` +
-    '<rect width="1" height="1" fill="url(#g)"/></svg>'
+    `${open}><style>${css('light')}.day{display:none}` +
+    '@media (prefers-color-scheme: light){.day{display:inline}.night{display:none}}</style>' +
+    `<g class="night">${aura}</g><g class="day"><defs>${linear}</defs><rect width="100%" height="100%" fill="url(#g)"/></g></svg>`
   )
 }
 
@@ -465,8 +480,8 @@ function fallbacks(look: ThemeSetArgs): readonly ThemeSetArgs[] {
   return [look, withoutSound, { colors: look.colors, backdrop: look.backdrop }]
 }
 
-// Sets the look. With a phone attached the scene comes first; a build that refuses it
-// ends up with the desktop look.
+// Sets the look. With a phone attached or a glow to draw the scene comes first; a build that
+// refuses it ends up with the plain gradient.
 async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Promise<void> {
   appliedPaletteId = palette.id
   appliedMode = mode
@@ -480,7 +495,7 @@ async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Prom
 
   const look = lookFor(palette, mode)
   const { isMobile } = await read($, view)
-  const attempts = [...(isMobile ? fallbacks({ ...look, ...MOBILE_BACKDROP }) : []), ...fallbacks(look)]
+  const attempts = [...(isMobile || hasAura(palette.id) ? fallbacks({ ...look, ...SCENE_BACKDROP }) : []), ...fallbacks(look)]
 
   for (const attempt of attempts) {
     try {
@@ -740,7 +755,7 @@ export const register: Register = on => {
     return result
   }).catch(($, e, next) => next(e))
 
-  // The scene for the phone; an open desktop keeps its gradient.
+  // The scene for the phone; the desktop gets its glow or gradient.
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
     if (e.props.plugin !== 'synthwave-84' || e.props.scene !== SCENE_NAME) {
       return next(e)
@@ -753,7 +768,7 @@ export const register: Register = on => {
       return <Svg source={scene} alt="Striped synthwave sun setting behind mountains over a neon grid" isInteractive />
     }
 
-    if (e.surface === 'desktop') {
+    if (e.surface === 'desktop' || e.surface === 'vscode') {
       const { Svg } = $.ui.resolve(e)
       const gradient = gradientFor(await shownPalette($))
 

@@ -87,13 +87,13 @@ async function isPlain($: Engine, surface: string, component: string, props: obj
   return found.every(element => element === undefined)
 }
 
-test('desktop alone gets the gradient, style and sound as before', async ($, on) => {
+test('desktop alone gets the glow scene, style and sound', async ($, on) => {
   const session = stubEngine(on)
   await start($)
 
   expect(session.looks.length).toBe(1)
   expect(Object.keys(session.looks[0] ?? {}).sort()).toEqual(['backdrop', 'colors', 'sound', 'style'])
-  expect(session.looks[0]?.backdrop).toEqual(GRADIENT)
+  expect(session.looks[0]?.backdrop).toEqual(SCENE)
 })
 
 test('a phone attached at start gets the scene', async ($, on) => {
@@ -163,10 +163,10 @@ test('a build that refuses every look is survived', async ($, on) => {
   const session = stubEngine(on, ['desktop'], () => true)
   await start($)
 
-  expect(session.tried).toBe(3)
+  expect(session.tried).toBe(6)
 })
 
-test('the backdrop is the scene on mobile and the same gradient on desktop', async ($, on) => {
+test('the backdrop is the scene on mobile and the glow on desktop', async ($, on) => {
   stubEngine(on)
   const props = { scene: 'synthwave-sun', plugin: 'synthwave-84', glass: false }
 
@@ -177,8 +177,8 @@ test('the backdrop is the scene on mobile and the same gradient on desktop', asy
   const desktop = await mount($, 'desktop', 'Backdrop', props)
   const source = String((await desktop.find({ type: 'Svg' }))?.props['source'])
   await desktop.unmount()
-  expect(source).toContain('preserveAspectRatio="none"')
-  expect(source).toContain('.s0{stop-color:#1d1a2b}.s1{stop-color:#3e002f}.s2{stop-color:#241b2f}.s3{stop-color:#241b2f}')
+  expect(source).toContain('class="night"')
+  expect(source).toContain('feTurbulence')
   expect(source).toContain('.s0{stop-color:#d6d3df}.s1{stop-color:#cee5e8}.s2{stop-color:#dddae5}.s3{stop-color:#dddae5}')
   expect(source).toContain('offset="0.52"')
 
@@ -257,6 +257,7 @@ test('the band and an empty hint stay plain', async ($, on) => {
 })
 
 const PALETTES = ['synthwave', 'gift', 'ozean', 'amber', 'blutrot', 'violett-eis', 'cyber-gelb', 'plasma']
+const AURAS = ['synthwave', 'gift', 'ozean', 'violett-eis']
 const BACKDROP = { scene: 'synthwave-sun', plugin: 'synthwave-84', glass: false }
 
 async function svgOf($: Engine, surface: string, component: string, props: object): Promise<string> {
@@ -275,7 +276,7 @@ async function edgeOf($: Engine, component: string, props: object): Promise<stri
   return color
 }
 
-test('without a phone every palette and mode keeps the desktop arguments', async ($, on) => {
+test('without a phone only the palettes with a glow use the scene', async ($, on) => {
   const session = stubEngine(on)
   await start($)
 
@@ -285,7 +286,7 @@ test('without a phone every palette and mode keeps the desktop arguments', async
       await setMode($, `palette ${palette}`)
       const look = session.looks.at(-1)
       expect(Object.keys(look ?? {}).sort()).toEqual(['backdrop', 'colors', 'sound', 'style'])
-      expect(look?.backdrop).toEqual(GRADIENT)
+      expect(look?.backdrop).toEqual(AURAS.includes(palette) ? SCENE : GRADIENT)
     }
   }
 })
@@ -307,6 +308,16 @@ test('every palette has its own scene, gradient and frames', async ($, on) => {
   expect(scenes.size).toBe(PALETTES.length)
   expect(gradients.size).toBe(PALETTES.length)
   expect(frames.size).toBe(PALETTES.length)
+})
+
+test('a palette without a glow keeps the plain gradient on desktop', async ($, on) => {
+  stubEngine(on)
+  await start($)
+  await setMode($, 'palette amber')
+
+  const source = await svgOf($, 'desktop', 'Backdrop', BACKDROP)
+  expect(source).toContain('preserveAspectRatio="none"')
+  expect(source).not.toContain('feTurbulence')
 })
 
 test('a palette change with a phone attached keeps the scene and redraws it', async ($, on) => {

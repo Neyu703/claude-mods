@@ -17,9 +17,13 @@ Dark mode comes in eight palettes: Synthwave Pink, Giftgrün (toxic green), Ozea
 - `/synthwave palette <id>` sets one directly (`synthwave`, `gift`, `ozean`, `amber`, `blutrot`, `violett-eis`, `cyber-gelb`, `plasma`).
 - The pick is stored per instance and does not change the other one. The work instance is detected by `CLAUDE_CONFIG_DIR` ending in `.claude-work`; it defaults to Giftgrün with dark green surfaces, every other setup to Synthwave Pink. An unknown stored value falls back to that default.
 
+## Glow backdrops
+
+In dark mode four palettes have a glow of their own with a fine grain: Synthwave Pink (coral, raspberry, aubergine), Ozean (ultramarine with an aqua horizon line), Giftgrün (lime, fuchsia, forest green) and Violett-Eis (violet into midnight). The other palettes and light mode keep the plain gradient.
+
 ## Mobile
 
-With a phone attached to a session, the backdrop becomes a synthwave scene: a striped sun, mountains and a neon grid. An open desktop app keeps its gradient. Scene and frames follow the chosen palette. In `full` mode the phone also gets framed messages and tool cards (with running, done or failed), a neon prompt hint and a thin horizon line above the prompt. `subtle` shows the scene only, `off` nothing.
+With a phone attached to a session, the backdrop becomes a synthwave scene: a striped sun, mountains and a neon grid. An open desktop app keeps its glow or gradient. Scene and frames follow the chosen palette. In `full` mode the phone also gets framed messages and tool cards (with running, done or failed), a neon prompt hint and a thin horizon line above the prompt. `subtle` shows the scene only, `off` nothing.
 
 What the phone does not get, because the mobile app draws no theme styles: glow, chosen corner radius, type size and family, bubble backgrounds, and the notification chimes. The scene may stand still where the app does not animate it.
 

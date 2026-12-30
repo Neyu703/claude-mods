@@ -68,7 +68,7 @@ const SYNTHWAVE: SceneColors = {
 
 const channels = (hex: string): number[] => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))
 
-function mix(from: string, to: string, share: number): string {
+export function mix(from: string, to: string, share: number): string {
   const target = channels(to)
 
   return `#${channels(from)
@@ -93,10 +93,10 @@ function contrast(one: string, two: string): number {
 }
 
 // A tint of the ground that leaves muted text readable: weaker until it does.
-function tint(ground: string, color: string, share: number, text: string): string {
+export function tint(ground: string, color: string, share: number, text: string, minimum = TEXT_CONTRAST): string {
   let strength = share
 
-  while (strength > 0.01 && contrast(text, mix(ground, color, strength)) < TEXT_CONTRAST) {
+  while (strength > 0.01 && contrast(text, mix(ground, color, strength)) < minimum) {
     strength *= 0.9
   }
 
