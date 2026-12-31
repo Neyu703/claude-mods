@@ -46,6 +46,7 @@
 - **Löschen in zwei Klicks** für Kleines ohne Undo: Der Button wird rot und heißt „Endgültig löschen“. Ein Doppelklick rutscht nicht durch; Escape, Fokusverlust oder ein paar Sekunden setzen zurück.
 - **Kontext-Toolbar** hängt an der Textauswahl, per Tastatur erreichbar, ohne Konflikt mit dem Systemmenü auf Touch.
 - **Greifen:** Das Element bleibt dort am Finger, wo man es gegriffen hat. `setPointerCapture`, Ziehen erst ab etwa 10 px. Rückmeldung beim Drücken, Aktion beim Loslassen, Wegziehen bricht ab. Doppeltippen nur, wo nötig: Es verzögert jedes einfache Tippen.
+- **Stepper (+/−),** Ausnahme zum Greifen: zählt schon beim Drücken, wiederholt nach ~400 ms Halten und wird schneller. Loslassen, `pointercancel` und Wegrutschen stoppen (auf Touch dafür im `pointerdown` `releasePointerCapture`, sonst feuert `pointerleave` nicht). An Min/Max klemmen, die Summe zieht bei jedem Schritt mit, Tastatur zählt weiter.
 - **Haptik und Ton** nur bei Erfolg, Fehler und Einrasten, zeitgleich mit dem Bild, nie als einziges Signal.
 
 ## Feedback und Laden
