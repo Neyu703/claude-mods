@@ -15,7 +15,7 @@
 1. **Rolling numbers:** `tabular-nums` und eine Schrift mit tnum.
 2. **Staggering:** sofort beginnen, 30–80 ms je Element, höchstens 600 ms insgesamt.
 3. **Exaggeration:** Bewegung erkennbar machen, im Arbeitskontext zurückhaltend.
-4. **Shared element transitions:** nur für Hauptinhalte, je Ansicht ein eindeutiges `view-transition-name`, temporäre danach entfernen. Das DOM-Update muss auch ohne Animation klappen. In React `layoutId`.
+4. **Shared element transitions:** nur für Hauptinhalte, je Ansicht ein eindeutiges `view-transition-name`, temporäre danach entfernen; in Listen je Eintrag ein eigener (ein doppelter Name überspringt den ganzen Übergang). Ein Dialog wächst aus seinem Knopf, wenn der Name beim Öffnen mitwandert. Ohne SPA: `@view-transition { navigation: auto }` auf beiden Seiten, gleiche Herkunft; ohne Unterstützung wechselt es sofort. Das DOM-Update muss auch ohne Animation klappen. In React `layoutId`.
 5. **Origin awareness:** `transform-origin` am Auslöser, auch nach Kollisionskorrektur (Radix und Base UI liefern eine CSS-Variable). Popover starten bei `scale(0.95)` mit Fade und laufen beim Schließen zum Auslöser zurück. Freie Dialoge zentrieren.
 6. **Morph:** Button → Spinner → Häkchen bei gleicher Breite. Plus dreht um 45° zum ×, Pfeil um 180°, dazu `aria-expanded`. Der Ladering schließt sich erst, wenn der Vorgang fertig ist.
 7. **Scroll snap:** `proximity` bevorzugen, bei `mandatory` jedes Kind ausrichten, feste Header per `scroll-padding`.
