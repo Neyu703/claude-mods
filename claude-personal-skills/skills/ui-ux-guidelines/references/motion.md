@@ -37,7 +37,7 @@
 - Tab-Markierung gleitet, Position und Breite zusammen; Text darunter wechselt die Farbe an ihrer Kante. Vorwärts kommt von rechts, zurück von links, in RTL gespiegelt. Ein neues Theme breitet sich kreisförmig vom Schalter aus.
 - **Seitentitel wandert in die Kopfleiste,** sobald der große aus dem Bild ist, auch in Apps mit langen Seiten. Die Leiste behält ihre Höhe, sonst springt der Inhalt. Nur ein `h1`, die Kopie bekommt `aria-hidden`.
 - Lupe wird Suchfeld nur bei Platzmangel: sofort fokussiert, Escape schließt und gibt den Fokus zurück, mit Text klappt es nicht zu.
-- Swipe-Aktion erscheint proportional zum Finger und rastet ein. Mehrfachauswahl sammelt sich zum Stapel mit Zähler. Beim Ziehen machen die anderen Platz.
+- Swipe-Aktion erscheint proportional zum Finger und rastet ein. Mehrfachauswahl sammelt sich zum Stapel mit Zähler. Beim Ziehen machen die anderen Platz. In Tabellen: Checkbox je Zeile und im Kopf (Seite, `indeterminate`), Leiste mit Anzahl und Sammelaktion, die nur Angehaktes trifft.
 - Umsortierte Zeilen wandern sichtbar, die betroffene bleibt markiert; nicht bei langen oder oft sortierten Tabellen. Undo bringt Gelöschtes sichtbar an dieselbe Stelle zurück. Ist der letzte Eintrag weg, klappt erst die Zeile zu, dann steigt der Empty State auf.
 
 ## Eingaben und Gesten

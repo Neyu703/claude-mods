@@ -48,6 +48,7 @@ Layout und Hierarchie erst in Graustufen, dann Icons, Schatten, Farbe. Großzüg
 - **Zustandsfarben ableiten** statt eigene Hexwerte: Hover `color-mix(in oklab, var(--accent) 90%, black)`, Pressed 80 %, getönte Fläche 12 % mit `var(--surface)`. Unter heller Schrift dunkler mischen, nie heller, sonst sinkt der Kontrast.
 - Begründete Verläufe (Scrim) mit mehreren Stufen und Ease-Kurve, sonst sieht man die Kante.
 - **Deko-Verlauf:** drei Farben, die dunkelste verankert, die hellste läuft weich aus; feines Korn (SVG `feTurbulence`) gegen Streifen. Nur, wenn Text darüber überall den Kontrast hält: helle Töne werden dunkel abgemischt schnell matschig.
+- **Deko-Textur** passend zur Marke statt überall Korn: ASCII-Verlauf für Dev-Tools, 1-Bit-Dither für Indie-Games, Duotone-Dither wie gedruckt, Dot-Matrix für Hardware. Text bleibt auf ruhiger Fläche.
 
 ## Text auf einen Blick
 
