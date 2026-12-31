@@ -57,6 +57,45 @@ const SKETCHES: Readonly<Record<BackdropId, Sketch>> = {
     [30, 38, 45, 52, 61]
       .map((y, index) => line(`M-5 ${y}C35 ${y - 22 + index * 6} 90 ${y + 20 - index * 5} 165 ${y - 6}`, index % 2 ? accent : second, 0.7))
       .join(''),
+  rain: ({ accent, second }) =>
+    scatter(40)
+      .map(([x, y, depth]) => line(`M${x} ${y % 56}v${8 + depth * 4}`, depth === 1 ? accent : second, 0.7))
+      .join('') + line('M0 66H160', accent, 0.6),
+  tunnel: ({ accent, second }) =>
+    haze(80, 45, 24, accent, 0.5) +
+    [10, 22].map(r => `<circle cx="80" cy="45" r="${r}" fill="none" stroke="${accent}" stroke-opacity="0.5"/>`).join('') +
+    Array.from({ length: 14 }, (_, i) => {
+      const x = Math.cos(i * 0.9)
+      const y = Math.sin(i * 0.9)
+      const far = 40 + ((i * 13) % 30)
+
+      return line(`M${80 + x * far * 0.55} ${45 + y * far * 0.55}L${80 + x * far} ${45 + y * far}`, second, 0.8, 1.5)
+    }).join(''),
+  lava: ({ accent, second }) =>
+    dot(62, 44, 22, accent, 0.55) + dot(86, 36, 16, accent, 0.55) + dot(122, 62, 13, second, 0.55) + dot(24, 22, 8, second, 0.55),
+  circuit: ({ accent, second }) =>
+    [12, 30, 48, 62].map((y, i) => line(`M${(i * 23) % 50} ${y}h${60 + i * 12}`, second, 0.4) + dot((i * 23) % 50 + 60 + i * 12, y, 2, accent, 0.9)).join('') +
+    [34, 78, 126].map((x, i) => line(`M${x} ${8 + i * 6}v${44 + i * 5}`, second, 0.4) + dot(x, 8 + i * 6, 2, accent, 0.9)).join(''),
+  crystal: ({ accent, second }) =>
+    line('M0 28L38 18L62 40L44 66L0 58M38 18L52 0M62 40L104 30L124 0M104 30L118 62L96 90M44 66L58 90M118 62L160 52M104 30L160 22', accent, 0.7) +
+    haze(84, 48, 34, second, 0.35),
+  deepsea: ({ accent, second }) =>
+    haze(70, 0, 62, accent, 0.6) +
+    line('M-5 30C30 10 50 50 90 30S140 20 170 36', second, 0.35, 2) +
+    line('M-5 58C40 40 60 78 100 56S150 50 170 62', second, 0.25, 2) +
+    scatter(12)
+      .map(([x, y, depth]) => `<circle cx="${x}" cy="${y}" r="${1 + depth * 0.6}" fill="none" stroke="${second}" stroke-opacity="0.7"/>`)
+      .join(''),
+  galaxy: ({ accent, second }) =>
+    haze(80, 45, 18, accent, 0.9) +
+    line('M80 45c14 -8 30 2 20 14s-46 12 -50 -6s28 -34 62 -24', accent, 0.55, 2) +
+    line('M80 45c-14 8 -30 -2 -20 -14s46 -12 50 6s-28 34 -62 24', second, 0.55, 2) +
+    scatter(30)
+      .map(([x, y]) => dot(x, y, 0.5, second, 0.8))
+      .join(''),
+  ripples: ({ accent, second }) =>
+    [6, 14, 22, 30].map((r, i) => `<circle cx="56" cy="40" r="${r}" fill="none" stroke="${accent}" stroke-opacity="${0.8 - i * 0.17}"/>`).join('') +
+    [6, 14, 22].map((r, i) => `<circle cx="112" cy="54" r="${r}" fill="none" stroke="${second}" stroke-opacity="${0.7 - i * 0.18}"/>`).join(''),
 }
 
 export function drawStill(id: BackdropId, colors: StillColors): string {

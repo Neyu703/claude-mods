@@ -2,6 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import {
   BACKDROPS,
+  GROUPS,
   STILLS,
   backdropOfDay,
   labelOf,
@@ -73,4 +74,9 @@ test('the day has three times, the evening lasting through the night', async () 
 
 test('a level is one of three steps, the middle by default', async () => {
   expect([parseLevel(0), parseLevel(2), parseLevel(7), parseLevel(undefined)]).toEqual([0, 2, 1, 1])
+})
+
+test('every animated backdrop sits under one of the headings', async () => {
+  expect(BACKDROPS.every(backdrop => GROUPS.includes(backdrop.group))).toBe(true)
+  expect(new Set(BACKDROPS.map(backdrop => backdrop.group)).size).toBe(GROUPS.length)
 })
