@@ -13,7 +13,7 @@ A Claude Code mod with a synthwave look: neon pink and cyan on a purple night, w
 
 Dark mode comes in eight palettes: Synthwave Pink, Giftgrün (toxic green), Ozean, Amber, Blutrot, Violett-Eis, Cyber-Gelb and Plasma-Magenta. Light mode gets its own tinted surfaces and a darker accent per palette; Synthwave Pink keeps its slate light look.
 
-- `/palette` opens a pane with one clickable row per palette, each with swatches (background, bubble, accent; dark and light); one click picks it. On the terminal it lists the palettes instead.
+- `/palette` opens a pane with one clickable row per palette, each with swatches (background, bubble, accent; dark and light), and below it the [backdrops](#backdrops); one click picks. On the terminal it lists the palettes instead.
 - `/synthwave palette <id>` sets one directly (`synthwave`, `gift`, `ozean`, `amber`, `blutrot`, `violett-eis`, `cyber-gelb`, `plasma`).
 - The pick is stored per instance and does not change the other one. The work instance is detected by `CLAUDE_CONFIG_DIR` ending in `.claude-work`; it defaults to Giftgrün with dark green surfaces, every other setup to Synthwave Pink. An unknown stored value falls back to that default.
 
@@ -21,11 +21,12 @@ Dark mode comes in eight palettes: Synthwave Pink, Giftgrün (toxic green), Ozea
 
 In dark mode four palettes have a glow of their own with a fine grain: Synthwave Pink (coral, raspberry, aubergine), Ozean (ultramarine with an aqua horizon line), Giftgrün (lime, fuchsia, forest green) and Violett-Eis (violet into midnight). The other palettes and light mode keep the plain gradient.
 
-## Animated backdrops
+## Backdrops
 
-`/synthwave bg daily` puts a moving GPU backdrop behind the conversation in the Desktop app's Code tab, a different one every day. `/synthwave bg <id>` keeps one, `/synthwave bg off` goes back to the still look (the default).
+`/palette` shows colors and backdrops in one pane, each backdrop with a preview; one click applies it, whatever palette is picked. It also switches "changes daily" on and off and has a random pick. The same from the prompt: `/synthwave bg <id>`, `bg daily`, `bg random`.
 
-Ids: `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`. Each takes the colors of the palette in force and follows the pointer. They run at 30 frames a second and switch the app to dark mode while on. With reduced motion, or on a GPU the app finds too slow, the still picture of the palette shows instead.
+- Animated, on the GPU, following the pointer (Desktop app, Code tab, 30 frames a second, turns dark mode on): `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`. With reduced motion or a too slow GPU a still sketch of the same shows instead.
+- Still: `off` (what the palette brings, the default), `sunset`, `glow-synthwave`, `glow-ozean`, `glow-gift`, `glow-violett-eis`, `gradient`, `none`.
 
 ## Mobile
 
