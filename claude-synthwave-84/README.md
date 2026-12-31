@@ -23,7 +23,15 @@ In dark mode four palettes have a glow of their own with a fine grain: Synthwave
 
 ## Backdrops
 
-`/palette` shows colors and backdrops in one pane, each backdrop with a preview; one click applies it, whatever palette is picked. It also switches "changes daily" on and off and has a random pick. The same from the prompt: `/synthwave bg <id>`, `bg daily`, `bg random`.
+`/palette` shows colors and backdrops in one pane, each backdrop with a preview; one click applies it, whatever palette is picked. The same from the prompt: `/synthwave bg <id>`, `bg daily`, `bg daytime`, `bg random`.
+
+One of three modes is marked:
+
+- Fixed: the backdrop clicked, or the random pick.
+- Changes daily: another animated one each day, from the favourites (star under a card), or from all without any.
+- By time of day: one for the morning (from 5), the day (from 11) and the evening (from 18); pick the time, then click a card.
+
+Tempo and intensity have three steps each and apply to the animated ones.
 
 - Animated, on the GPU, following the pointer (Desktop app, Code tab, 30 frames a second, turns dark mode on): `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`. With reduced motion or a too slow GPU a still sketch of the same shows instead.
 - Still: `off` (what the palette brings, the default), `sunset`, `glow-synthwave`, `glow-ozean`, `glow-gift`, `glow-violett-eis`, `gradient`, `none`.

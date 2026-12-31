@@ -1,8 +1,8 @@
 // A winding stream of glass splinters that step aside from the pointer. Generated palette table and helpers are repeated in every file: a shader cannot import.
-import { abs, buffer, cos, dot, dt, exp, first, floor, fract, length, mix, picture, pointers, range, res, shader, sin, smoothstep, step, table, time, values, vec2, vec3, vec4 } from 'claude-code/shader'
+import { abs, buffer, cos, dot, dt, exp, first, floor, fract, length, mix, picture, pointers, range, res, shader, sin, smoothstep, step, table, values, vec2, vec3, vec4 } from 'claude-code/shader'
 import type { Buffer, vec2 as Vec2, vec3 as Vec3 } from 'claude-code/shader'
 
-const { scheme } = values({ scheme: [0, 7] })
+const { scheme, tempo, strength } = values({ scheme: [0, 7], tempo: [0, 2], strength: [0, 2] })
 
 // Ground, surface, accent and second accent of each palette, in the order of PALETTES.
 const COLORS = table([
@@ -23,6 +23,12 @@ const COLORS = table([
   // plasma
   [0.102, 0.039, 0.118], [0.141, 0.059, 0.165], [1.000, 0.000, 0.902], [0.212, 0.976, 0.965],
 ])
+
+// The scene's own time, so a change of tempo never jumps: half, normal or 1.8 times.
+const clock: Buffer = buffer({ size: [1, 1], float: 32 }, () => {
+  const speed = tempo < 1 ? mix(0.5, 1, tempo) : mix(1, 1.8, tempo - 1)
+  return vec4(first ? 0 : clock.at(vec2(0)).x + dt * speed, 0, 0, 0)
+})
 
 // The pointer, eased, and kept while it rests.
 const aim: Buffer = buffer({ size: [1, 1], float: 16 }, () => {
@@ -61,20 +67,21 @@ function fbm(p: Vec2): number {
 }
 
 function draw(uv: Vec2, pointer: Vec2, night: Vec3, accent: Vec3, second: Vec3): Vec3 {
+  const now = clock.at(vec2(0)).x
   const aspect = res.x / res.y
   let p = vec2(uv.x * aspect, uv.y)
   const away = vec2(p - vec2(pointer.x * aspect, pointer.y))
   p = vec2(p + away * exp(-dot(away, away) * 14) * 0.22)
-  const course = 0.55 + 0.22 * sin(p.x * 2.4 - time * 0.18) + 0.08 * sin(p.x * 5 + time * 0.11)
+  const course = 0.55 + 0.22 * sin(p.x * 2.4 - now * 0.18) + 0.08 * sin(p.x * 5 + now * 0.11)
   const off = (p.y - course) * 3.4
   const stream = exp(-off * off)
   let color = vec3(night + vec3(mix(accent, second, uv.x)) * stream * 0.07)
   for (const i of range(2)) {
     const layer = i + 1
-    const q = vec2(p * (7 + layer * 6) - vec2(time * 0.14 * layer, 0.06 * sin(time * 0.2)))
+    const q = vec2(p * (7 + layer * 6) - vec2(now * 0.14 * layer, 0.06 * sin(now * 0.2)))
     const cell = vec2(floor(q))
     const seed = hash(vec2(cell + layer * 31))
-    const angle = seed * 6.28 + time * (seed - 0.5) * 0.5
+    const angle = seed * 6.28 + now * (seed - 0.5) * 0.5
     const spot = vec2(fract(q) - 0.5 - vec2(vec2(hash(vec2(cell + 3)), hash(vec2(cell + 9))) - 0.5) * 0.3)
     const local = vec2(spot.x * cos(angle) + spot.y * sin(angle), spot.y * cos(angle) - spot.x * sin(angle))
     const edge = abs(local.x) * 3.2 + abs(local.y) * 1.25 - 0.42
@@ -92,6 +99,7 @@ function draw(uv: Vec2, pointer: Vec2, night: Vec3, accent: Vec3, second: Vec3):
 export default shader({
   fps: 30,
   passes: [
+    clock,
     aim,
     picture(p => {
       const row = floor(scheme + 0.5) * 4
@@ -100,7 +108,7 @@ export default shader({
       const at = aim.at(vec2(0))
       const color = draw(p.uv, vec2(at.x, at.y), night, COLORS.at(row + 2), COLORS.at(row + 3))
       // Held back so text stays readable, and ending in the surface the message box has.
-      const calm = vec3(mix(night, color, 0.62))
+      const calm = vec3(mix(night, color, 0.46 + strength * 0.16))
       return vec4(mix(calm, ground, smoothstep(0.3, 0.04, p.uv.y) * 0.5), 1)
     }),
   ],

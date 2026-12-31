@@ -3,8 +3,23 @@ import type { EngineInterface, Register, ThemeMessageRule, ThemeSetArgs, ThemeSo
 
 import type { CallLabel, Mode } from '../types'
 import { drawAura, hasAura } from './aura'
-import { BACKDROPS, STILLS, animatedId, backdropOfDay, labelOf, parseBackdrop, randomBackdrop } from './backdrops'
-import type { BackdropChoice, BackdropId, StillId } from './backdrops'
+import {
+  BACKDROPS,
+  LEVELS,
+  SLOTS,
+  STILLS,
+  animatedId,
+  backdropOfDay,
+  labelOf,
+  parseBackdrop,
+  parseDaytime,
+  parseFavourites,
+  parseLevel,
+  randomBackdrop,
+  slotOf,
+  toggleFavourite,
+} from './backdrops'
+import type { BackdropChoice, BackdropId, Level, Slot, StillId } from './backdrops'
 import { drawStill } from './stills'
 import { makeColors } from './make-colors.js'
 import { drawHorizon, drawScene, frameColorsOf, sceneColorsOf } from './scene'
@@ -503,24 +518,56 @@ async function readPalette($: EngineInterface, instance: Instance): Promise<Pale
 let appliedPaletteId: string | undefined
 let appliedMode: Mode | undefined
 let appliedBackdrop: BackdropId | StillId = 'off'
-let appliedChoice: BackdropChoice = 'off'
+let appliedSettings = ''
 
-function backdropKey(instance: Instance): string {
-  return `backdrop:${instance}`
+// One key per instance and setting, like the palette's.
+function settingKey(name: 'backdrop' | 'favourites' | 'daytime' | Level): string {
+  return `${name}:${activeInstance}`
 }
 
-// Off until picked, so an update changes nobody's look.
-async function readBackdrop($: EngineInterface): Promise<BackdropChoice> {
-  return parseBackdrop(await $.store.get(backdropKey(activeInstance))) ?? 'off'
+// Everything the backdrop depends on. Off until picked, so an update changes nobody's look.
+async function readSettings($: EngineInterface) {
+  return {
+    choice: parseBackdrop(await $.store.get(settingKey('backdrop'))) ?? ('off' as BackdropChoice),
+    favourites: parseFavourites(await $.store.get(settingKey('favourites'))),
+    daytime: parseDaytime(await $.store.get(settingKey('daytime'))),
+    tempo: parseLevel(await $.store.get(settingKey('tempo'))),
+    strength: parseLevel(await $.store.get(settingKey('strength'))),
+  }
 }
 
-// The backdrop to draw right now: the daily choice stands for today's.
-async function resolveBackdrop($: EngineInterface, choice: BackdropChoice): Promise<BackdropId | StillId> {
-  return choice === 'daily' ? backdropOfDay(new Date(await $.clock.now())) : choice
+type Settings = Awaited<ReturnType<typeof readSettings>>
+
+// The backdrop to draw right now: a changing choice stands for what it gives at this time.
+async function resolveBackdrop($: EngineInterface, { choice, favourites, daytime }: Settings): Promise<BackdropId | StillId> {
+  if (choice === 'daily') {
+    return backdropOfDay(new Date(await $.clock.now()), favourites)
+  }
+
+  return choice === 'daytime' ? daytime[slotOf(new Date(await $.clock.now()))] : choice
 }
 
-// What the Palette pane marks: the pick, and what shows for it.
-const backdropView = atom({ plugin: 'synthwave-84', key: 'backdrop' } as const, { choice: 'off', shown: 'off' }, { shape: 'backdrop-1' })
+// What the Palette pane and the shaders draw from: the settings, what shows for them, and
+// the time of day whose backdrop a click in the pane sets.
+const backdropView = atom(
+  { plugin: 'synthwave-84', key: 'backdrop' } as const,
+  {
+    choice: 'off',
+    shown: 'off',
+    favourites: [] as string[],
+    daytime: parseDaytime(undefined) as Record<string, string>,
+    tempo: 1,
+    strength: 1,
+    editing: 'day',
+  },
+  { shape: 'backdrop-2' },
+)
+
+async function showSettings($: EngineInterface, settings: Settings, shown: BackdropId | StillId): Promise<void> {
+  appliedSettings = JSON.stringify(settings)
+  appliedBackdrop = shown
+  await update($, backdropView, current => ({ ...current, ...settings, shown }))
+}
 
 // Mode and attached phone, so the drawings redraw at once when either changes; the palette
 // is in paletteChoice. Change the tag when the shape changes, so a reload declines the old one.
@@ -562,9 +609,8 @@ function attemptsFor(look: ThemeSetArgs, backdrop: BackdropId | StillId, hasScen
 async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Promise<void> {
   appliedPaletteId = palette.id
   appliedMode = mode
-  appliedChoice = await readBackdrop($)
-  appliedBackdrop = await resolveBackdrop($, appliedChoice)
-  await update($, backdropView, () => ({ choice: appliedChoice, shown: appliedBackdrop }))
+  const settings = await readSettings($)
+  await showSettings($, settings, await resolveBackdrop($, settings))
   await update($, view, current => ({ ...current, mode }))
 
   if (mode === 'off') {
@@ -598,9 +644,8 @@ async function choosePalette($: EngineInterface, palette: Palette): Promise<void
   await applyMode($, palette, parseMode(await $.store.get(MODE_KEY)) ?? 'full')
 }
 
-// Saves the backdrop for this instance. Picking one while the look is off turns it on.
-async function chooseBackdrop($: EngineInterface, choice: BackdropChoice): Promise<void> {
-  await $.store.set(backdropKey(activeInstance), choice)
+// Applies the settings as stored. Changing one while the look is off turns it on.
+async function applyBackdrop($: EngineInterface): Promise<void> {
   let mode = parseMode(await $.store.get(MODE_KEY)) ?? 'full'
 
   if (mode === 'off') {
@@ -610,11 +655,52 @@ async function chooseBackdrop($: EngineInterface, choice: BackdropChoice): Promi
   await applyMode($, await readPalette($, activeInstance), mode)
 }
 
+async function chooseBackdrop($: EngineInterface, choice: BackdropChoice): Promise<void> {
+  await $.store.set(settingKey('backdrop'), choice)
+  await applyBackdrop($)
+}
+
+// A click on a card: with the time of day in charge it fills the slot being edited.
+async function pickBackdrop($: EngineInterface, id: BackdropId | StillId): Promise<void> {
+  const { daytime, choice } = await readSettings($)
+
+  if (choice !== 'daytime') {
+    return chooseBackdrop($, id)
+  }
+  const { editing } = await read($, backdropView)
+  await $.store.set(settingKey('daytime'), { ...daytime, [editing]: id })
+  await applyBackdrop($)
+}
+
+async function editSlot($: EngineInterface, slot: Slot): Promise<void> {
+  await update($, backdropView, current => ({ ...current, editing: slot }))
+}
+
+// Turning the daytime mode on starts with the slot of now.
+async function chooseDaytime($: EngineInterface): Promise<void> {
+  await editSlot($, slotOf(new Date(await $.clock.now())))
+  await chooseBackdrop($, 'daytime')
+}
+
 async function chooseRandom($: EngineInterface): Promise<BackdropId> {
-  const choice = randomBackdrop((await read($, backdropView)).shown, Math.random())
+  const { favourites } = await readSettings($)
+  const choice = randomBackdrop((await read($, backdropView)).shown, Math.random(), favourites)
   await chooseBackdrop($, choice)
 
   return choice
+}
+
+// Favourites steer only what comes next, so the look is set again only if today's changes.
+async function markFavourite($: EngineInterface, id: BackdropId): Promise<void> {
+  const { favourites } = await readSettings($)
+  await $.store.set(settingKey('favourites'), toggleFavourite(favourites, id))
+  await syncLook($)
+}
+
+// Speed and strength reach the running shader as values; no new look is needed.
+async function setLevel($: EngineInterface, level: Level, step: number): Promise<void> {
+  await $.store.set(settingKey(level), step)
+  await syncLook($)
 }
 
 // $.theme.set reaches only the session that calls it, so each session follows the stored
@@ -627,10 +713,14 @@ async function syncLook($: EngineInterface): Promise<void> {
   const palette = await readPalette($, activeInstance)
   const mode = parseMode(await $.store.get(MODE_KEY)) ?? 'full'
 
-  const choice = await readBackdrop($)
-  const isSame = palette.id === appliedPaletteId && mode === appliedMode && choice === appliedChoice
+  const settings = await readSettings($)
+  const shown = await resolveBackdrop($, settings)
 
-  if (isSame && (await resolveBackdrop($, choice)) === appliedBackdrop) {
+  if (palette.id === appliedPaletteId && mode === appliedMode && shown === appliedBackdrop) {
+    if (JSON.stringify(settings) !== appliedSettings) {
+      await showSettings($, settings, shown)
+    }
+
     return
   }
   await update($, paletteChoice, () => palette.id)
@@ -766,11 +856,11 @@ export const register: Register = on => {
       const choice = parseBackdrop(wanted)
 
       if (choice === undefined) {
-        const allowed = ['daily', 'random', ...[...BACKDROPS, ...STILLS].map(entry => entry.id)].join(', ')
+        const allowed = ['daily', 'daytime', 'random', ...[...BACKDROPS, ...STILLS].map(entry => entry.id)].join(', ')
 
         return { text: `Unknown backdrop: "${paletteId ?? ''}". Allowed: ${allowed}.`, isTextDisplayOnly: true }
       }
-      await chooseBackdrop($, choice)
+      await (choice === 'daytime' ? chooseDaytime($) : chooseBackdrop($, choice))
 
       return { text: `Backdrop: ${choice}`, isTextDisplayOnly: true }
     }
@@ -810,7 +900,7 @@ export const register: Register = on => {
             </Text>
           ))}
           <Text dimColor>Wählen mit /synthwave palette &lt;id&gt;</Text>
-          <Text dimColor>Hintergrund (nur Desktop-App): /synthwave bg daily | random | &lt;id&gt;</Text>
+          <Text dimColor>Hintergrund (nur Desktop-App): /synthwave bg daily | daytime | random | &lt;id&gt;</Text>
           <Text dimColor>{[...BACKDROPS, ...STILLS].map(entry => entry.id).join(', ')}</Text>
           {note}
         </Box>
@@ -818,21 +908,32 @@ export const register: Register = on => {
     }
 
     const { Svg } = $.ui.resolve(e)
-    const { choice, shown } = await read($, backdropView)
+    const view = await read($, backdropView)
+    const { choice, editing, favourites, daytime } = view
+    const shown = view.shown as BackdropId | StillId
     const isDaily = choice === 'daily'
+    const isDaytime = choice === 'daytime'
+    // The card a click changes: the slot being edited, or what shows now.
+    const marked = isDaytime ? daytime[editing] : shown
+    const radio = (isOn: boolean, label: string) => `${isOn ? '●' : '○'} ${label}`
 
     // A card per backdrop: the picture and its name, one click on either picks it.
     const card = (id: BackdropId | StillId, label: string) => {
-      const isCurrent = id === shown
+      const isCurrent = id === marked
+      const favourite = animatedId(id)
+      const isFavourite = favourite !== undefined && favourites.includes(favourite)
 
       return (
-        <Box key={`card-${id}`} paddingX={1} backgroundColor={isCurrent ? 'surface-3' : undefined} hover={{ backgroundColor: 'surface-2' }}>
-          <Button key={`bg-${id}`} label={label} onPress={() => chooseBackdrop($, id)}>
+        <Box key={`card-${id}`} flexDirection="column" paddingX={1} backgroundColor={isCurrent ? 'surface-3' : undefined} hover={{ backgroundColor: 'surface-2' }}>
+          <Button key={`bg-${id}`} label={label} onPress={() => pickBackdrop($, id)}>
             <Box flexDirection="column">
               <Svg source={previewOf(id, current)} alt={`Vorschau ${label}`} width={112} height={63} />
               <Text bold={isCurrent}>{(isCurrent ? '› ' : '') + label}</Text>
             </Box>
           </Button>
+          {favourite !== undefined && (
+            <Button key={`fav-${id}`} label={isFavourite ? '★ Favorit' : '☆ Favorit'} onPress={() => markFavourite($, favourite)} />
+          )}
         </Box>
       )
     }
@@ -869,13 +970,40 @@ export const register: Register = on => {
         </Box>
         <Text bold>Hintergrund</Text>
         <Box gap={1} flexWrap="wrap">
+          <Button key="fixed" label={radio(!isDaily && !isDaytime, 'Fest')} onPress={() => chooseBackdrop($, shown)} />
           <Button
             key="daily"
-            label={isDaily ? `Täglich wechselnd: an (heute ${labelOf(shown as BackdropId)})` : 'Täglich wechselnd: aus'}
-            onPress={() => chooseBackdrop($, isDaily ? (shown as BackdropId) : 'daily')}
+            label={radio(isDaily, 'Täglich wechselnd')}
+            onPress={() => chooseBackdrop($, isDaily ? shown : 'daily')}
           />
+          <Button key="daytime" label={radio(isDaytime, 'Nach Tageszeit')} onPress={() => chooseDaytime($)} />
           <Button key="random" label="Zufall" onPress={async () => void (await chooseRandom($))} />
         </Box>
+        {isDaily && (
+          <Text dimColor>
+            Heute {labelOf(shown)}, aus {favourites.length > 0 ? `deinen ${favourites.length} Favoriten` : 'allen animierten'}.
+          </Text>
+        )}
+        {isDaytime && (
+          <Box flexDirection="column">
+            <Text dimColor>Zeit wählen, dann unten den Hintergrund dafür anklicken:</Text>
+            {SLOTS.map(slot => (
+              <Button
+                key={`slot-${slot.id}`}
+                label={radio(slot.id === editing, `${slot.label} ab ${slot.from} Uhr: ${labelOf(daytime[slot.id] as BackdropId)}`)}
+                onPress={() => editSlot($, slot.id)}
+              />
+            ))}
+          </Box>
+        )}
+        {(Object.keys(LEVELS) as Level[]).map(level => (
+          <Box key={level} gap={1} flexWrap="wrap">
+            <Text>{LEVELS[level].label}</Text>
+            {LEVELS[level].steps.map((step, index) => (
+              <Button key={`${level}-${index}`} label={radio(view[level] === index, step)} onPress={() => setLevel($, level, index)} />
+            ))}
+          </Box>
+        ))}
         <Text dimColor>Animiert, folgt der Maus. Braucht den Dunkelmodus und schaltet ihn ein.</Text>
         <Box flexWrap="wrap" gap={1}>
           {BACKDROPS.map(entry => card(entry.id, entry.label))}
@@ -933,7 +1061,8 @@ export const register: Register = on => {
     }
 
     const { Shader, Svg } = $.ui.resolve(e)
-    const values = { scheme: PALETTES.findIndex(candidate => candidate.id === palette.id) }
+    const { tempo, strength } = await read($, backdropView)
+    const values = { scheme: PALETTES.findIndex(candidate => candidate.id === palette.id), tempo, strength }
     const still = <Svg source={previewOf(e.props.scene.slice(ANIMATED.length), palette)} alt="Synthwave backdrop" />
 
     switch (e.props.scene.slice(ANIMATED.length)) {
