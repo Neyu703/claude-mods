@@ -68,9 +68,11 @@ Add `extends` and `new` without asking (standing approval). A point that contrad
 4. **One line per post** in `reference-post-sources.md`, newest on top, in the format described there. Only there stand ID, author and date; measurements and checked sources go into the commit message.
 5. **Over 100 lines** in a note: merge or shorten bullets before you add one.
 
+**Issues and repos.** Every adopted point gets exactly one GitHub issue in the repo where the change lands: search open and closed issues first and extend a match. Link the post, reference the issue in each commit (`Refs #n`, `Closes #n`) and change every repo the point affects, mirrors included. Larger features stay open issues and are not built unasked. Rejected and already known points get none. Public repos get no private or work details.
+
 The note cannot be written here: give the user the finished wording per note and skip step 5.
 
-Done when each such point is in the note, handed over or asked about.
+Done when each such point is in the note, handed over or asked about, and has its issue.
 
 ## 5. Mirror
 
