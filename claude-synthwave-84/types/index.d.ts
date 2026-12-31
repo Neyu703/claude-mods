@@ -15,6 +15,14 @@ export type View = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'synthwave-84': { labels: Shaped<CallLabel[]>; palette: Shaped<string>; view: Shaped<View>; backdrop: Shaped<{ choice: string; shown: string }> }
+    'synthwave-84': { labels: Shaped<CallLabel[]>; palette: Shaped<string>; view: Shaped<View>; backdrop: Shaped<{
+        choice: string
+        shown: string
+        favourites: string[]
+        daytime: Record<string, string>
+        tempo: number
+        strength: number
+        editing: string
+      }> }
   }
 }

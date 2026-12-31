@@ -27,30 +27,92 @@ export type BackdropId = (typeof BACKDROPS)[number]['id']
 
 export type StillId = (typeof STILLS)[number]['id']
 
-export type BackdropChoice = BackdropId | StillId | 'daily'
+export type BackdropChoice = BackdropId | StillId | 'daily' | 'daytime'
 
 export function animatedId(value: unknown): BackdropId | undefined {
   return BACKDROPS.find(backdrop => backdrop.id === value)?.id
 }
 
-export function parseBackdrop(value: unknown): BackdropChoice | undefined {
-  return value === 'daily' ? value : (animatedId(value) ?? STILLS.find(still => still.id === value)?.id)
+// A backdrop that stands for itself, not for a way of changing.
+export function fixedId(value: unknown): BackdropId | StillId | undefined {
+  return animatedId(value) ?? STILLS.find(still => still.id === value)?.id
 }
 
-export function labelOf(id: BackdropChoice): string {
-  return [...BACKDROPS, ...STILLS].find(entry => entry.id === id)?.label ?? 'Täglich wechselnd'
+export function parseBackdrop(value: unknown): BackdropChoice | undefined {
+  return value === 'daily' || value === 'daytime' ? value : fixedId(value)
+}
+
+export function labelOf(id: BackdropId | StillId): string {
+  return [...BACKDROPS, ...STILLS].find(entry => entry.id === id)?.label ?? id
+}
+
+// Stored favourites, in the order of BACKDROPS; unknown ids drop out.
+export function parseFavourites(value: unknown): BackdropId[] {
+  return Array.isArray(value) ? BACKDROPS.map(backdrop => backdrop.id).filter(id => value.includes(id)) : []
+}
+
+export function toggleFavourite(favourites: readonly BackdropId[], id: BackdropId): BackdropId[] {
+  return parseFavourites(favourites.includes(id) ? favourites.filter(other => other !== id) : [...favourites, id])
+}
+
+// What daily and random pick from: the favourites, or all without any.
+function pool(favourites: readonly BackdropId[]): readonly BackdropId[] {
+  return favourites.length > 0 ? favourites : BACKDROPS.map(backdrop => backdrop.id)
 }
 
 // The same one for a whole local day, the next one the day after.
-export function backdropOfDay(date: Date): BackdropId {
+export function backdropOfDay(date: Date, favourites: readonly BackdropId[] = []): BackdropId {
   const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000
+  const ids = pool(favourites)
 
-  return (BACKDROPS[day % BACKDROPS.length] ?? BACKDROPS[0]).id
+  return ids[day % ids.length] ?? BACKDROPS[0].id
 }
 
 // Any animated one but the one showing.
-export function randomBackdrop(current: unknown, roll: number): BackdropId {
-  const others = BACKDROPS.filter(backdrop => backdrop.id !== current)
+export function randomBackdrop(current: unknown, roll: number, favourites: readonly BackdropId[] = []): BackdropId {
+  const ids = pool(favourites)
+  const others = ids.filter(id => id !== current)
 
-  return (others[Math.floor(roll * others.length)] ?? BACKDROPS[0]).id
+  return others[Math.floor(roll * others.length)] ?? ids[0] ?? BACKDROPS[0].id
+}
+
+export const SLOTS = [
+  { id: 'morning', label: 'Morgens', from: 5 },
+  { id: 'day', label: 'Tags', from: 11 },
+  { id: 'evening', label: 'Abends', from: 18 },
+] as const
+
+export type Slot = (typeof SLOTS)[number]['id']
+
+export type Daytime = Readonly<Record<Slot, BackdropId | StillId>>
+
+const DAYTIME: Daytime = { morning: 'aurora', day: 'contour', evening: 'horizon' }
+
+// The evening lasts through the night.
+export function slotOf(date: Date): Slot {
+  const hour = date.getHours()
+
+  return [...SLOTS].reverse().find(slot => hour >= slot.from)?.id ?? 'evening'
+}
+
+export function parseDaytime(value: unknown): Daytime {
+  const stored = (typeof value === 'object' && value !== null ? value : {}) as Partial<Record<Slot, unknown>>
+
+  return {
+    morning: fixedId(stored.morning) ?? DAYTIME.morning,
+    day: fixedId(stored.day) ?? DAYTIME.day,
+    evening: fixedId(stored.evening) ?? DAYTIME.evening,
+  }
+}
+
+// Speed and strength of the shaders in three steps; the middle one is how they were.
+export const LEVELS = {
+  tempo: { label: 'Tempo', steps: ['ruhig', 'normal', 'lebhaft'] },
+  strength: { label: 'Intensität', steps: ['dezent', 'normal', 'kräftig'] },
+} as const
+
+export type Level = keyof typeof LEVELS
+
+export function parseLevel(value: unknown): number {
+  return value === 0 || value === 2 ? value : 1
 }

@@ -1,8 +1,8 @@
 // A slit sun over a perspective grid. Generated palette table and helpers are repeated in every file: a shader cannot import.
-import { abs, buffer, clamp, dot, dt, exp, first, floor, fract, fwidth, int, length, max, min, mix, picture, pointers, range, res, shader, smoothstep, step, table, time, values, vec2, vec3, vec4 } from 'claude-code/shader'
+import { abs, buffer, clamp, dot, dt, exp, first, floor, fract, fwidth, int, length, max, min, mix, picture, pointers, range, res, shader, smoothstep, step, table, values, vec2, vec3, vec4 } from 'claude-code/shader'
 import type { Buffer, vec2 as Vec2, vec3 as Vec3 } from 'claude-code/shader'
 
-const { scheme } = values({ scheme: [0, 7] })
+const { scheme, tempo, strength } = values({ scheme: [0, 7], tempo: [0, 2], strength: [0, 2] })
 
 // Ground, surface, accent and second accent of each palette, in the order of PALETTES.
 const COLORS = table([
@@ -23,6 +23,12 @@ const COLORS = table([
   // plasma
   [0.102, 0.039, 0.118], [0.141, 0.059, 0.165], [1.000, 0.000, 0.902], [0.212, 0.976, 0.965],
 ])
+
+// The scene's own time, so a change of tempo never jumps: half, normal or 1.8 times.
+const clock: Buffer = buffer({ size: [1, 1], float: 32 }, () => {
+  const speed = tempo < 1 ? mix(0.5, 1, tempo) : mix(1, 1.8, tempo - 1)
+  return vec4(first ? 0 : clock.at(vec2(0)).x + dt * speed, 0, 0, 0)
+})
 
 // The pointer, eased, and kept while it rests.
 const aim: Buffer = buffer({ size: [1, 1], float: 16 }, () => {
@@ -61,6 +67,7 @@ function fbm(p: Vec2): number {
 }
 
 function draw(uv: Vec2, pointer: Vec2, night: Vec3, accent: Vec3, second: Vec3): Vec3 {
+  const now = clock.at(vec2(0)).x
   const aspect = res.x / res.y
   const p = vec2((uv.x - 0.5) * aspect, uv.y)
   const horizon = 0.42
@@ -68,13 +75,13 @@ function draw(uv: Vec2, pointer: Vec2, night: Vec3, accent: Vec3, second: Vec3):
   const centre = vec2((pointer.x - 0.5) * 0.12, horizon + 0.17 + (pointer.y - 0.5) * 0.03)
   const distance = length(vec2(p - centre))
   const height = p.y - centre.y
-  const slit = step(0, height) + step(0.35, fract(height * 26 - time * 0.25))
+  const slit = step(0, height) + step(0.35, fract(height * 26 - now * 0.25))
   const sun = smoothstep(0.205, 0.2, distance) * clamp(slit, 0, 1)
   color = vec3(color + accent * exp(-distance * 5) * 0.35)
   color = vec3(mix(color, vec3(mix(accent, vec3(1, 0.85, 0.45), smoothstep(-0.2, 0.2, height))), sun * 0.85))
   if (uv.y < horizon) {
     const depth = 0.12 / (horizon - uv.y + 0.001)
-    const cell = vec2(p.x * depth * 5, depth * 3 + time * 0.6)
+    const cell = vec2(p.x * depth * 5, depth * 3 + now * 0.6)
     const lines = vec2(abs(vec2(fract(cell) - 0.5)) / max(vec2(fwidth(cell)), vec2(0.001)))
     const grid = 1 - clamp(min(lines.x, lines.y), 0, 1)
     const fade = smoothstep(0, 0.16, horizon - uv.y)
@@ -86,6 +93,7 @@ function draw(uv: Vec2, pointer: Vec2, night: Vec3, accent: Vec3, second: Vec3):
 export default shader({
   fps: 30,
   passes: [
+    clock,
     aim,
     picture(p => {
       const row = floor(scheme + 0.5) * 4
@@ -94,7 +102,7 @@ export default shader({
       const at = aim.at(vec2(0))
       const color = draw(p.uv, vec2(at.x, at.y), night, COLORS.at(row + 2), COLORS.at(row + 3))
       // Held back so text stays readable, and ending in the surface the message box has.
-      const calm = vec3(mix(night, color, 0.62))
+      const calm = vec3(mix(night, color, 0.46 + strength * 0.16))
       return vec4(mix(calm, ground, smoothstep(0.3, 0.04, p.uv.y) * 0.4), 1)
     }),
   ],

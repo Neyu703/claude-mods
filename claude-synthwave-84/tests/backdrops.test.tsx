@@ -1,6 +1,18 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BACKDROPS, STILLS, backdropOfDay, labelOf, parseBackdrop, randomBackdrop } from '../hooks/backdrops'
+import {
+  BACKDROPS,
+  STILLS,
+  backdropOfDay,
+  labelOf,
+  parseBackdrop,
+  parseDaytime,
+  parseFavourites,
+  parseLevel,
+  randomBackdrop,
+  slotOf,
+  toggleFavourite,
+} from '../hooks/backdrops'
 import { drawStill } from '../hooks/stills'
 
 test('a backdrop choice is daily or a known id', async () => {
@@ -11,7 +23,7 @@ test('a backdrop choice is daily or a known id', async () => {
   expect(parseBackdrop('neon')).toBe(undefined)
   expect(parseBackdrop(undefined)).toBe(undefined)
   expect(labelOf('silk')).toBe('Seide')
-  expect(labelOf('daily')).toBe('Täglich wechselnd')
+  expect(parseBackdrop('daytime')).toBe('daytime')
 })
 
 test('the daily backdrop changes at midnight and repeats after all of them', async () => {
@@ -37,4 +49,28 @@ test('every animated backdrop has a sketch in the given colors', async () => {
     expect(sketch).toContain('</svg>')
   }
   expect(STILLS[0].id).toBe('off')
+})
+
+test('favourites narrow the daily and the random pick', async () => {
+  const favourites = parseFavourites(['silk', 'aurora', 'neon'])
+
+  expect(favourites).toEqual(['aurora', 'silk'])
+  expect(parseFavourites('aurora')).toEqual([])
+  expect(toggleFavourite(favourites, 'silk')).toEqual(['aurora'])
+  expect(toggleFavourite([], 'silk')).toEqual(['silk'])
+  expect(favourites).toContain(backdropOfDay(new Date(2026, 0, 1), favourites))
+  expect(randomBackdrop('aurora', 0, favourites)).toBe('silk')
+  expect(randomBackdrop('silk', 0, ['silk'])).toBe('silk')
+})
+
+test('the day has three times, the evening lasting through the night', async () => {
+  const at = (hour: number) => slotOf(new Date(2026, 0, 1, hour))
+
+  expect([at(3), at(5), at(11), at(17), at(18)]).toEqual(['evening', 'morning', 'day', 'day', 'evening'])
+  expect(parseDaytime({ morning: 'none', day: 'daily' })).toEqual({ morning: 'none', day: 'contour', evening: 'horizon' })
+  expect(parseDaytime(null).morning).toBe('aurora')
+})
+
+test('a level is one of three steps, the middle by default', async () => {
+  expect([parseLevel(0), parseLevel(2), parseLevel(7), parseLevel(undefined)]).toEqual([0, 2, 1, 1])
 })

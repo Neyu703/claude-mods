@@ -87,3 +87,35 @@ test('/synthwave bg shares the choice and rejects nonsense', async ($, on) => {
   expect((await bg($, 'neon')).text).toMatch(/Unknown backdrop/)
   expect(stored.get('backdrop:private')).not.toBe('neon')
 })
+
+test('by time of day a click fills the chosen slot and shows the one of now', async ($, on) => {
+  const { looks, stored } = stubEngine(on)
+  const ui = await pane($)
+
+  await ui.press({ key: 'daytime' })
+  expect(stored.get('backdrop:private')).toBe('daytime')
+  await ui.press({ key: 'bg-silk' })
+  expect(looks.at(-1)?.backdrop).toEqual({ scene: 'synthwave-bg-silk', glass: false })
+  await ui.press({ key: 'slot-evening' })
+  await ui.press({ key: 'bg-sunset' })
+  expect(stored.get('daytime:private')).toEqual({ morning: 'aurora', day: 'silk', evening: 'sunset' })
+  await ui.press({ key: 'fixed' })
+  expect(stored.get('backdrop:private')).toBe('silk')
+  await ui.unmount()
+})
+
+test('favourites, tempo and intensity are saved without a new look', async ($, on) => {
+  const { looks, stored } = stubEngine(on, new Map<string, unknown>([['backdrop:private', 'aurora']]))
+  await bg($, 'aurora')
+  const ui = await pane($)
+  const before = looks.length
+
+  await ui.press({ key: 'fav-silk' })
+  await ui.press({ key: 'tempo-2' })
+  await ui.press({ key: 'strength-0' })
+  expect(stored.get('favourites:private')).toEqual(['silk'])
+  expect(stored.get('tempo:private')).toBe(2)
+  expect(stored.get('strength:private')).toBe(0)
+  expect(looks.length).toBe(before)
+  await ui.unmount()
+})
