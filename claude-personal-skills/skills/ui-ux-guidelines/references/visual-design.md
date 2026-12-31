@@ -47,6 +47,7 @@ Layout und Hierarchie erst in Graustufen, dann Icons, Schatten, Farbe. Großzüg
 - Abstufungen in OKLCH: Hue konstant, Helligkeit gleichmäßig, Chroma an den Enden zurück. Kontrast danach prüfen.
 - **Zustandsfarben ableiten** statt eigene Hexwerte: Hover `color-mix(in oklab, var(--accent) 90%, black)`, Pressed 80 %, getönte Fläche 12 % mit `var(--surface)`. Unter heller Schrift dunkler mischen, nie heller, sonst sinkt der Kontrast.
 - Begründete Verläufe (Scrim) mit mehreren Stufen und Ease-Kurve, sonst sieht man die Kante.
+- **Farbstufen** einer Farbe behalten den Farbton. **Verläufe** (auch Abdunklungen über Bildern) laufen mit Zwischenstufen aus, sonst bleibt eine sichtbare Kante.
 - **Deko-Verlauf:** drei Farben, die dunkelste verankert, die hellste läuft weich aus; feines Korn (SVG `feTurbulence`) gegen Streifen. Nur, wenn Text darüber überall den Kontrast hält: helle Töne werden dunkel abgemischt schnell matschig.
 - **Deko-Textur** passend zur Marke statt überall Korn: ASCII-Verlauf für Dev-Tools, 1-Bit-Dither für Indie-Games, Duotone-Dither wie gedruckt, Dot-Matrix für Hardware. Weitere zur Auswahl: Filz, Riffelglas, Thermo-Verlauf, Wasserringe, Blaupause-Raster, Halftone, Papier, Höhenlinien, Pixel-Mosaik, Linsenverzerrung, Punktraster. Text bleibt auf ruhiger Fläche.
 
