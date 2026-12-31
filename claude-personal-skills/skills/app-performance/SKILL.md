@@ -28,6 +28,7 @@ Done when the slow step is named with its baseline, or marked as not measured.
 | Huge responses | compress, trim fields, stream | |
 | Fine with test data, slow with thousands of rows: list search in a loop (`includes`, `find`, `x in list`, `in_array`) | build a `Set` or `Map` once before the loop (Python `set`/`dict`, PHP array keys) | Sets of objects compare by reference in JavaScript: use the ID as the key. Pointless for a few dozen items. |
 | Slow work in the request | scheduled job, queue, background worker | Status and errors stay visible to the user; jobs are idempotent. FastAPI `BackgroundTasks` run in the same process and are lost on restart. Blocking calls in `async def` stall the event loop. |
+| Requests hang or pile up behind another service or process | a timeout on every external call and subprocess, a bounded queue or a rejection once it is full | A retry after a timeout runs the work twice unless the operation is idempotent. |
 | Users far from the server | edge cache, CDN, second region | Public apps only, skip for company network apps. Never cache personal responses publicly. |
 | Slow page | lazy load, less JavaScript (code splitting, replace heavy dependencies), smaller images | Do not lazy-load images visible at once. Virtualise long lists. |
 
