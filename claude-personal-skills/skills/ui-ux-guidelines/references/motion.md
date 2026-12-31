@@ -28,7 +28,7 @@
 14. **Fitts’s law:** große, nahe Ziele, Trefferfläche per Padding.
 15. **Von Restorff effect:** eine einzige hervorgehobene Primäraktion.
 16. **Change blindness:** Status und Fehler nahe am Fokus, keine gleichzeitigen Wechsel. Eine abgelehnte Eingabe darf zusätzlich zur Meldung einmal kurz schütteln.
-17. **Interruptible motion:** Eingaben sind nie gesperrt. Festgehaltenes folgt dem Zeiger ohne Übergang. Ein halb offenes Menü läuft vom sichtbaren Stand zurück: CSS-Transition statt `@keyframes`, bei Gesten eine Feder.
+17. **Interruptible motion:** Eingaben sind nie gesperrt. Festgehaltenes folgt dem Zeiger ohne Übergang. Ein halb offenes Menü läuft vom sichtbaren Stand zurück: CSS-Transition statt `@keyframes`, bei Gesten eine Feder. Geht eine Aktion kurz wirklich nicht (Angriff läuft noch), den Druck puffern und danach ausführen statt verschlucken; nie für doppeltes Absenden oder Folgenschweres.
 18. **Peak-end rule:** Fehler, Wartezeit und Abschluss besonders gestalten.
 19. **Fling:** Geschwindigkeit zählt neben Distanz. Endpunkt = Position + (v / 1000) · d / (1 − d), v in px/s, d etwa 0,998. Am nächstgelegenen Ziel des Endpunkts einrasten, die Feder startet mit v.
 
