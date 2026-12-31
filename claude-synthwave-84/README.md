@@ -33,7 +33,7 @@ One of three modes is marked:
 
 Tempo and intensity have three steps each and apply to the animated ones.
 
-- Animated, on the GPU, following the pointer (Desktop app, Code tab, 30 frames a second, turns dark mode on): `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`. With reduced motion or a too slow GPU a still sketch of the same shows instead.
+- Animated, on the GPU, following the pointer (Desktop app, Code tab, 30 frames a second, turns dark mode on): `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`, `rain`, `tunnel`, `lava`, `circuit`, `crystal`, `deepsea`, `galaxy`, `ripples`. The picker sorts them under Neon, Natur and Weltraum. With reduced motion or a too slow GPU a still sketch of the same shows instead.
 - Still: `off` (what the palette brings, the default), `sunset`, `glow-synthwave`, `glow-ozean`, `glow-gift`, `glow-violett-eis`, `gradient`, `none`.
 
 ## Mobile

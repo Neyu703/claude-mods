@@ -2,14 +2,25 @@
 
 // Animated, drawn on the GPU; the daily choice runs through these.
 export const BACKDROPS = [
-  { id: 'horizon', label: 'Horizont' },
-  { id: 'aurora', label: 'Polarlicht' },
-  { id: 'starfield', label: 'Sternenfeld' },
-  { id: 'contour', label: 'Höhenlinien' },
-  { id: 'silk', label: 'Seide' },
-  { id: 'shards', label: 'Glassplitter' },
-  { id: 'fibres', label: 'Geisterfasern' },
+  { id: 'horizon', label: 'Horizont', group: 'Neon' },
+  { id: 'aurora', label: 'Polarlicht', group: 'Natur' },
+  { id: 'starfield', label: 'Sternenfeld', group: 'Weltraum' },
+  { id: 'contour', label: 'Höhenlinien', group: 'Natur' },
+  { id: 'silk', label: 'Seide', group: 'Natur' },
+  { id: 'shards', label: 'Glassplitter', group: 'Neon' },
+  { id: 'fibres', label: 'Geisterfasern', group: 'Weltraum' },
+  { id: 'rain', label: 'Neonregen', group: 'Neon' },
+  { id: 'tunnel', label: 'Hyperraum', group: 'Weltraum' },
+  { id: 'lava', label: 'Lava', group: 'Natur' },
+  { id: 'circuit', label: 'Schaltkreis', group: 'Neon' },
+  { id: 'crystal', label: 'Kristall', group: 'Neon' },
+  { id: 'deepsea', label: 'Tiefsee', group: 'Natur' },
+  { id: 'galaxy', label: 'Galaxie', group: 'Weltraum' },
+  { id: 'ripples', label: 'Wellen', group: 'Natur' },
 ] as const
+
+// The headings the picker sorts them under.
+export const GROUPS = ['Neon', 'Natur', 'Weltraum'] as const
 
 // Pictures that stand still. `off` is whatever the palette brings by itself.
 export const STILLS = [

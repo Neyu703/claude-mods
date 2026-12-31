@@ -5,6 +5,7 @@ import type { CallLabel, Mode } from '../types'
 import { drawAura, hasAura } from './aura'
 import {
   BACKDROPS,
+  GROUPS,
   LEVELS,
   SLOTS,
   STILLS,
@@ -1005,9 +1006,14 @@ export const register: Register = on => {
           </Box>
         ))}
         <Text dimColor>Animiert, folgt der Maus. Braucht den Dunkelmodus und schaltet ihn ein.</Text>
-        <Box flexWrap="wrap" gap={1}>
-          {BACKDROPS.map(entry => card(entry.id, entry.label))}
-        </Box>
+        {GROUPS.map(group => (
+          <Box key={`group-${group}`} flexDirection="column">
+            <Text bold>{group}</Text>
+            <Box flexWrap="wrap" gap={1}>
+              {BACKDROPS.filter(entry => entry.group === group).map(entry => card(entry.id, entry.label))}
+            </Box>
+          </Box>
+        ))}
         <Text dimColor>Standbilder</Text>
         <Box flexWrap="wrap" gap={1}>
           {STILLS.map(entry => card(entry.id, entry.label))}
@@ -1087,6 +1093,54 @@ export const register: Register = on => {
       case 'contour':
         return (
           <Shader module="./bg-contour.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'rain':
+        return (
+          <Shader module="./bg-rain.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'tunnel':
+        return (
+          <Shader module="./bg-tunnel.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'lava':
+        return (
+          <Shader module="./bg-lava.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'circuit':
+        return (
+          <Shader module="./bg-circuit.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'crystal':
+        return (
+          <Shader module="./bg-crystal.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'deepsea':
+        return (
+          <Shader module="./bg-deepsea.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'galaxy':
+        return (
+          <Shader module="./bg-galaxy.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'ripples':
+        return (
+          <Shader module="./bg-ripples.ts" values={values}>
             {still}
           </Shader>
         )
