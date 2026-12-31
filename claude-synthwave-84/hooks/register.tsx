@@ -3,6 +3,8 @@ import type { EngineInterface, Register, ThemeMessageRule, ThemeSetArgs, ThemeSo
 
 import type { CallLabel, Mode } from '../types'
 import { drawAura, hasAura } from './aura'
+import { BACKDROPS, backdropOfDay, parseBackdrop } from './backdrops'
+import type { BackdropChoice, BackdropId } from './backdrops'
 import { makeColors } from './make-colors.js'
 import { drawHorizon, drawScene, frameColorsOf, sceneColorsOf } from './scene'
 
@@ -34,6 +36,11 @@ const BACKDROP = {
 // hook draws; no veil over it.
 const SCENE_NAME = 'synthwave-sun'
 const SCENE_BACKDROP = { backdrop: { scene: SCENE_NAME, glass: false } } as const
+
+// An animated backdrop is its own scene, so picking another one redraws. Its colors are
+// made for the dark side, which it therefore asks for.
+const ANIMATED = 'synthwave-bg-'
+const animatedBackdrop = (id: BackdropId) => ({ backdrop: { scene: `${ANIMATED}${id}`, glass: false }, overrideColorScheme: 'dark' }) as const
 
 const bubble: ThemeMessageRule = { radius: 10, padding: 14, borderWidth: 1 }
 const text = { Text: { fontSize: 15, lineHeight: 24 }, Heading: { color: 'text-accent' } } as const
@@ -468,6 +475,27 @@ async function readPalette($: EngineInterface, instance: Instance): Promise<Pale
 // What this session last applied, so the sync below skips its own changes.
 let appliedPaletteId: string | undefined
 let appliedMode: Mode | undefined
+let appliedBackdrop: BackdropId | undefined
+
+function backdropKey(instance: Instance): string {
+  return `backdrop:${instance}`
+}
+
+// Off until picked, so an update changes nobody's look.
+async function readBackdrop($: EngineInterface): Promise<BackdropChoice> {
+  return parseBackdrop(await $.store.get(backdropKey(activeInstance))) ?? 'off'
+}
+
+// The backdrop to draw right now, if any.
+async function currentBackdrop($: EngineInterface): Promise<BackdropId | undefined> {
+  const choice = await readBackdrop($)
+
+  if (choice === 'off') {
+    return undefined
+  }
+
+  return choice === 'daily' ? backdropOfDay(new Date(await $.clock.now())) : choice
+}
 
 // Mode and attached phone, so the drawings redraw at once when either changes; the palette
 // is in paletteChoice. Change the tag when the shape changes, so a reload declines the old one.
@@ -476,8 +504,9 @@ const view = atom({ plugin: 'synthwave-84', key: 'view' } as const, { mode: 'ful
 // The full look, then without sound, then without style, for builds that refuse them.
 function fallbacks(look: ThemeSetArgs): readonly ThemeSetArgs[] {
   const { sound: _sound, ...withoutSound } = look
+  const { style: _style, ...bare } = withoutSound
 
-  return [look, withoutSound, { colors: look.colors, backdrop: look.backdrop }]
+  return [look, withoutSound, bare]
 }
 
 // Sets the look. With a phone attached or a glow to draw the scene comes first; a build that
@@ -485,6 +514,7 @@ function fallbacks(look: ThemeSetArgs): readonly ThemeSetArgs[] {
 async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Promise<void> {
   appliedPaletteId = palette.id
   appliedMode = mode
+  appliedBackdrop = await currentBackdrop($)
   await update($, view, current => ({ ...current, mode }))
 
   if (mode === 'off') {
@@ -495,7 +525,9 @@ async function applyMode($: EngineInterface, palette: Palette, mode: Mode): Prom
 
   const look = lookFor(palette, mode)
   const { isMobile } = await read($, view)
-  const attempts = [...(isMobile || hasAura(palette.id) ? fallbacks({ ...look, ...SCENE_BACKDROP }) : []), ...fallbacks(look)]
+  const scene = isMobile || hasAura(palette.id) ? fallbacks({ ...look, ...SCENE_BACKDROP }) : []
+  const animated = appliedBackdrop === undefined ? [] : fallbacks({ ...look, ...animatedBackdrop(appliedBackdrop) })
+  const attempts = [...animated, ...scene, ...fallbacks(look)]
 
   for (const attempt of attempts) {
     try {
@@ -529,7 +561,7 @@ async function syncLook($: EngineInterface): Promise<void> {
   const palette = await readPalette($, activeInstance)
   const mode = parseMode(await $.store.get(MODE_KEY)) ?? 'full'
 
-  if (palette.id === appliedPaletteId && mode === appliedMode) {
+  if (palette.id === appliedPaletteId && mode === appliedMode && (await currentBackdrop($)) === appliedBackdrop) {
     return
   }
   await update($, paletteChoice, () => palette.id)
@@ -625,8 +657,8 @@ export const register: Register = on => {
 
     await $.command.register({
       name: 'synthwave',
-      description: 'Synthwave look: full, subtle or off (no argument cycles), or palette <id>',
-      argumentHint: 'full | subtle | off | palette <id>',
+      description: 'Synthwave look: full, subtle or off (no argument cycles), palette <id>, or bg <animated backdrop>',
+      argumentHint: 'full | subtle | off | palette <id> | bg daily',
     })
     await $.command.register({ name: 'palette', description: 'Pick the color palette for this instance' })
     await update($, paletteChoice, () => palette.id)
@@ -654,6 +686,20 @@ export const register: Register = on => {
       await choosePalette($, palette)
 
       return { text: `Palette: ${palette.label}`, isTextDisplayOnly: true }
+    }
+
+    if (keyword?.toLowerCase() === 'bg') {
+      const choice = parseBackdrop(paletteId?.toLowerCase())
+
+      if (choice === undefined) {
+        const allowed = ['daily', 'off', ...BACKDROPS.map(backdrop => backdrop.id)].join(', ')
+
+        return { text: `Unknown backdrop: "${paletteId ?? ''}". Allowed: ${allowed}.`, isTextDisplayOnly: true }
+      }
+      await $.store.set(backdropKey(activeInstance), choice)
+      await applyMode($, await readPalette($, activeInstance), current)
+
+      return { text: `Backdrop: ${choice}`, isTextDisplayOnly: true }
     }
 
     const requested = argument === '' ? MODES[(MODES.indexOf(current) + 1) % MODES.length] : parseMode(argument)
@@ -753,6 +799,76 @@ export const register: Register = on => {
     }
 
     return result
+  }).catch(($, e, next) => next(e))
+
+  // The animated backdrop: a shader over the palette's still picture, which stays where no
+  // shader runs (reduced motion, weak GPU).
+  on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
+    if (e.props.plugin !== 'synthwave-84' || !e.props.scene.startsWith(ANIMATED)) {
+      return next(e)
+    }
+    const palette = await shownPalette($)
+
+    if (e.surface === 'mobile') {
+      const { Svg } = $.ui.resolve(e)
+
+      return <Svg source={sceneFor(palette)} alt="Synthwave scene" isInteractive />
+    }
+
+    if (e.surface !== 'desktop') {
+      return next(e)
+    }
+
+    const { Shader, Svg } = $.ui.resolve(e)
+    const values = { scheme: PALETTES.findIndex(candidate => candidate.id === palette.id) }
+    const still = <Svg source={gradientFor(palette)} alt="Synthwave backdrop" />
+
+    switch (e.props.scene.slice(ANIMATED.length)) {
+      case 'horizon':
+        return (
+          <Shader module="./bg-horizon.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'aurora':
+        return (
+          <Shader module="./bg-aurora.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'starfield':
+        return (
+          <Shader module="./bg-starfield.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'contour':
+        return (
+          <Shader module="./bg-contour.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'silk':
+        return (
+          <Shader module="./bg-silk.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'shards':
+        return (
+          <Shader module="./bg-shards.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'fibres':
+        return (
+          <Shader module="./bg-fibres.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      default:
+        return still
+    }
   }).catch(($, e, next) => next(e))
 
   // The scene for the phone; the desktop gets its glow or gradient.

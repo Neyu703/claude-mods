@@ -21,6 +21,12 @@ Dark mode comes in eight palettes: Synthwave Pink, Giftgrün (toxic green), Ozea
 
 In dark mode four palettes have a glow of their own with a fine grain: Synthwave Pink (coral, raspberry, aubergine), Ozean (ultramarine with an aqua horizon line), Giftgrün (lime, fuchsia, forest green) and Violett-Eis (violet into midnight). The other palettes and light mode keep the plain gradient.
 
+## Animated backdrops
+
+`/synthwave bg daily` puts a moving GPU backdrop behind the conversation in the Desktop app's Code tab, a different one every day. `/synthwave bg <id>` keeps one, `/synthwave bg off` goes back to the still look (the default).
+
+Ids: `horizon`, `aurora`, `starfield`, `contour`, `silk`, `shards`, `fibres`. Each takes the colors of the palette in force and follows the pointer. They run at 30 frames a second and switch the app to dark mode while on. With reduced motion, or on a GPU the app finds too slow, the still picture of the palette shows instead.
+
 ## Mobile
 
 With a phone attached to a session, the backdrop becomes a synthwave scene: a striped sun, mountains and a neon grid. An open desktop app keeps its glow or gradient. Scene and frames follow the chosen palette. In `full` mode the phone also gets framed messages and tool cards (with running, done or failed), a neon prompt hint and a thin horizon line above the prompt. `subtle` shows the scene only, `off` nothing.
