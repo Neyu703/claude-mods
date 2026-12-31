@@ -60,12 +60,14 @@ Für Hero-Headline, Titelfolie, Vorschaubild, Social-Cover, Toast, Push-Nachrich
 - Wirkt sie schwach: erst Wörter streichen, dann vergrößern.
 - Normale Groß- und Kleinschreibung, Großbuchstaben nur für einzelne kurze Wörter (Status, Label).
 - Wo Leute neu einsteigen, dieselbe Aussage: Cover, erste Sekunde und Bildtext, Anzeige und Zielseite, Push-Nachricht und geöffneter Bildschirm. Innerhalb einer Seite nie wiederholen.
+- **Push und Toast:** das entscheidende Wort zuerst („Geliefert: Ramen an der Tür“ statt „Gute Neuigkeiten …“), das Ende wird abgeschnitten.
 - **Ein-Sekunden-Test:** in echter Größe kurz ansehen, wegschauen. Bleibt die Aussage nicht hängen, kürzen.
 
 ## Wahrnehmung
 
 - Nutzer scannen in F-Form: aussagekräftige Überschriften, Schlüsselwörter an den Absatzanfang.
 - Bekannte Muster nutzen (Jakob’s law). Auswahl verkleinern, gruppieren, vorwählen (Hick’s law).
+- **Blickrichtung lenkt:** Eine Person im Foto, die zu Headline oder Produkt schaut, zieht den Blick dorthin; in die Kamera geschaut, aufs Gesicht.
 - Wichtigstes an Anfang oder Ende einer Reihe, außer bei fester Ordnung (Serial position).
 - Restliche Schritte zeigen („noch 2 von 5“), Erledigtes abhaken, keinen Fortschritt schenken (Goal gradient).
 

@@ -24,7 +24,7 @@
 10. **Labor illusion:** nur echte Verarbeitungsschritte zeigen, keine künstliche Wartezeit.
 11. **Doherty threshold:** Feedback ab etwa 400 ms, ab zehn Sekunden ein Balken statt Spinner (siehe Fortschritt).
 12. **Anticipation:** kurz ankündigen, ohne die Reaktion zu verzögern.
-13. **Skeleton screens:** nur bei bekanntem Layout und mit identischen Maßen, dann überblenden.
+13. **Skeleton screens:** nur bei bekanntem Layout und mit identischen Maßen, dann überblenden. Fotos aus eigenem Backend: BlurHash oder ThumbHash (rund 30 Zeichen) mit den Bilddaten liefern und bis zum Laden zeigen.
 14. **Fitts’s law:** große, nahe Ziele, Trefferfläche per Padding.
 15. **Von Restorff effect:** eine einzige hervorgehobene Primäraktion.
 16. **Change blindness:** Status und Fehler nahe am Fokus, keine gleichzeitigen Wechsel. Eine abgelehnte Eingabe darf zusätzlich zur Meldung einmal kurz schütteln.

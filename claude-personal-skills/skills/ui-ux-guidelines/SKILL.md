@@ -35,7 +35,7 @@ Bei jeder Aufgabe, die Sichtbares ändert oder bewertet, auch bei einer einzelne
 ## Grundregeln
 
 - **Hierarchie:** Wichtigstes oben. Gruppieren über Abstand, dann Fläche, zuletzt Linien. Eine Primäraktion pro Ansicht, pro Schritt nur das Nötige, selten Gebrauchtes erst auf Anfrage.
-- **Raster:** Vielfache von 4. Radien konzentrisch: innen = max(0, außen − Abstand). Asymmetrische Icons (Play, Pfeile) um 1–2 px optisch zentrieren, auf der Icon-Seite eines Buttons weniger Padding.
+- **Raster:** Vielfache von 4. Radien konzentrisch: innen = max(0, außen − Abstand). Asymmetrische Icons (Play, Pfeile) um 1–2 px optisch zentrieren (nacktes Play-Dreieck: 1/6 seiner Breite nach rechts), auf der Icon-Seite eines Buttons weniger Padding.
 - **Ziele:** ≥44–48 px bei Touch, ≥24 px bei Maus, ohne Überlappung. Darf das Layout nicht wachsen, vergrößert ein unsichtbares `::before` die Trefferfläche.
 - **Typo:** 1–2 Schriften, 50–75 Zeichen pro Zeile auch auf Ultrawide, linksbündig, ≥12 px, Fließtext nie in Light. Vergrößerter Text darf umbrechen, nie abgeschnitten werden.
 - **Farbe:** semantische Tokens statt Hex. Kontrast 4,5:1 für Text, 3:1 für großen Text (24 px, fett 18,7 px), UI-Grenzen und Fokusring. Information nie nur über Farbe. Eine Akzentfarbe. Dark Mode nur, wenn vorgesehen, dann vollständig.
@@ -45,7 +45,7 @@ Bei jeder Aufgabe, die Sichtbares ändert oder bewertet, auch bei einer einzelne
 - **Texte:** Verb-Buttons, kein „wir“, Groß- und Kleinschreibung je Elementtyp gleich. Fehler stehen am Feld und nennen die Lösung, ohne Schuld und „Oops“. „tippen“ auf Touch, „klicken“ bei Maus.
 - **Eingaben:** alles per Tastatur, jede Geste auch per Klick. Was das System weiß oder ableiten kann, fragt es nicht ab, zeigt es aber änderbar an. Bekanntes vorbelegen, nie Kosten, Abos oder Einwilligungen. `autocomplete` setzen. Tolerant annehmen („15 jan 2026“), normalisiert zurückzeigen, bei Mehrdeutigkeit (01/02) fragen. Suche verzeiht Tippfehler. Erfülltes sofort zeigen, Fehler erst nach Verlassen des Felds. Externe Adressdienste nur nach Freigabe.
 - **Abbrüche:** Eingaben überleben Offline, Timeout, abgelaufene Anmeldung und eine geschlossene App, danach geht es an derselben Stelle weiter. Doppelt Ausgelöstes wirkt einmal. Veraltete Daten oder Rechte werden benannt, mit dem nächsten Schritt.
-- **Folgen früh zeigen:** Vorschau statt Überraschung nach dem Speichern; Endsumme und Zusatzkosten nicht erst im letzten Schritt.
+- **Folgen früh zeigen:** Vorschau statt Überraschung nach dem Speichern; Endsumme und Zusatzkosten nicht erst im letzten Schritt. Befürchtet man beim Klick etwas, steht klein unter dem Button, was passiert („Noch wird nichts abgebucht“), nur wenn es stimmt.
 - **Primäraktion erreichbar:** Auf langen Seiten bleibt die Aktionsleiste sichtbar, ohne Inhalt oder Fokus zu verdecken; sie ersetzt Wiederholungen in jedem Abschnitt. In Auswahllisten wählt die Karte, ein gemeinsamer Button schließt ab.
 - **Nichts nur bei Hover:** Die wichtigste Zeilenaktion steht zurückhaltend da, der Rest im ⋯-Menü mit `aria-label`. Erst bei Hover nur in dichten Desktop-Tabellen, dann auch bei `:focus-within` und dauerhaft unter `(hover: none)`.
 - **Icons beschriften.** Nur Schließen und Suche dürfen ohne Label stehen, mit `aria-label` und Tooltip.
@@ -96,5 +96,5 @@ Verräterisch ist die Häufung. Jeden Treffer bewusst begründen oder ersetzen.
 - Breakpoints 600/840/1200/1600, Container Queries für Komponenten, `(max-height: 480px)` für Phone quer. `svh` für bildschirmfüllende Bereiche, `dvh` springt mit der Browserleiste.
 - Kein seitliches Scrollen bei 320 px: `overflow-wrap: anywhere`, breite Tabellen im eigenen Container, nie `overflow-x: hidden` auf `body`.
 - Semantisches HTML, Labels an allen Feldern, Fehler per `aria-describedby`.
-- Bilder mit `srcset`, `aspect-ratio`, `object-fit: cover` und Lazy Loading, Icons als SVG.
+- Bilder mit `srcset` bis 2x und 3x (Handys haben mehr Gerätepixel), `aspect-ratio`, `object-fit: cover` und Lazy Loading, Icons als SVG.
 - Öffentliche Seiten: `<title>`, Meta-Description, `og:title`, `og:description`, `og:image`.
