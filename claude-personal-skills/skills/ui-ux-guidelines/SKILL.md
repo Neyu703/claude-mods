@@ -30,7 +30,7 @@ Bei jeder Aufgabe, die Sichtbares ändert oder bewertet, auch bei einer einzelne
 1. **Richtung festlegen, vor dem ersten Code:** Referenzprodukt oder Screenshot, Stimmung in drei Wörtern, Display- und Body-Schrift, Palette aus dem Produkt. Bei eigener Marke 2–3 Varianten nebeneinander zeigen; die Wahl wird zum Designsystem des Projekts.
 2. **Ein Bild vom User ist die Qualitätslatte.** Was sich nicht erzeugen lässt (3D-Modelle, Fotos, Illustrationen): frei lizenzierte Vorlage suchen, Quelle, Größe und Lizenz nennen, vor dem Download fragen.
 3. **Bauen** mit allen Zuständen, zentral in der Komponente.
-4. **Prüfen** im Browser: 375 px, Phone quer, 768/1024, 1440, ≥2560, 200 % Zoom, Reduced Motion, beide Themes, langsame Verbindung. Danach die Liste „Anti-KI-Look“ durchgehen und mit Screenshot nachbessern.
+4. **Prüfen** im Browser: 375 px, Phone quer, 768/1024, 1440, ≥2560, 200 % Zoom, Reduced Motion, beide Themes, langsame Verbindung; Handy-Ziele auch auf einem echten Gerät, sonst sagen, dass das fehlt. Danach die Liste „Anti-KI-Look“ durchgehen und mit Screenshot nachbessern.
 
 ## Grundregeln
 
@@ -97,4 +97,4 @@ Verräterisch ist die Häufung. Jeden Treffer bewusst begründen oder ersetzen.
 - Kein seitliches Scrollen bei 320 px: `overflow-wrap: anywhere`, breite Tabellen im eigenen Container, nie `overflow-x: hidden` auf `body`.
 - Semantisches HTML, Labels an allen Feldern, Fehler per `aria-describedby`.
 - Bilder mit `srcset` bis 2x und 3x (Handys haben mehr Gerätepixel), `aspect-ratio`, `object-fit: cover` und Lazy Loading, Icons als SVG.
-- Öffentliche Seiten: `<title>`, Meta-Description, `og:title`, `og:description`, `og:image`.
+- Öffentliche Seiten: `<title>`, Meta-Description, `og:title`, `og:description`, `og:image`, eigene 404-Seite (Status 404) mit Weg zurück.
