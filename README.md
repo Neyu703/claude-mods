@@ -10,7 +10,7 @@ Synthwave '84 look for the Claude UI: neon message bubbles and tool cards, red f
 
 ## commit-guard
 
-Blocks attribution in commit messages and commits that bypass hooks or signing (`--no-verify`, `--no-gpg-sign`, `-n`). Since 0.1.2, destructive git commands are no longer blocked.
+Blocks attribution in commit messages and commits that bypass hooks or signing (`--no-verify`, `--no-gpg-sign`, `-n`). Since 0.1.2, destructive git commands are no longer blocked. Since 0.1.3, searches (`grep`, `git log`) and files that are only written no longer count as a commit.
 
 ![commit-guard preview](claude-commit-guard/docs/preview.svg)
 

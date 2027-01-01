@@ -1,5 +1,7 @@
 import type { Register } from 'claude-code'
 
+import { liveText } from './live-text'
+
 type GuardRule = { pattern: RegExp; reason: string }
 
 // Only the `commit` subcommand and its own arguments count: a bypass flag after
@@ -15,7 +17,7 @@ const COMMIT_BYPASS = new RegExp(String.raw`\bgit(?:\.exe)?["']?${GLOBAL_OPTIONS
 // asks before running them, while a deny could not be approved by the user.
 const GUARD_RULES: GuardRule[] = [
   {
-    pattern: /\bgit\b[^\n]*\bcommit\b[\s\S]*(co-authored-by|generated with)/i,
+    pattern: /\bgit\b[^\n]*\bcommit\b[\s\S]*(co-authored-by\s*[:=]|generated with)/i,
     reason: 'Commit messages must not carry attribution (Co-Authored-By or similar).',
   },
   {
@@ -26,7 +28,8 @@ const GUARD_RULES: GuardRule[] = [
 
 export const register: Register = on => {
   on('tool.call', { tool: 'Bash' }, ($, e, next) => {
-    const violated = GUARD_RULES.find(rule => rule.pattern.test(e.command))
+    const command = liveText(e.command)
+    const violated = GUARD_RULES.find(rule => rule.pattern.test(command))
 
     return violated === undefined
       ? next(e)
