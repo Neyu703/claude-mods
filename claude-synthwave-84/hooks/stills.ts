@@ -57,6 +57,29 @@ const SKETCHES: Readonly<Record<BackdropId, Sketch>> = {
     [30, 38, 45, 52, 61]
       .map((y, index) => line(`M-5 ${y}C35 ${y - 22 + index * 6} 90 ${y + 20 - index * 5} 165 ${y - 6}`, index % 2 ? accent : second, 0.7))
       .join(''),
+  mesh: ({ accent, second }) =>
+    haze(40, 28, 52, accent, 0.65) + haze(118, 24, 46, second, 0.55) + haze(84, 70, 56, accent, 0.4) + haze(146, 66, 34, second, 0.4),
+  veil: ({ accent, second }) =>
+    haze(30, 20, 44, accent, 0.4) + haze(100, 34, 60, second, 0.3) + haze(140, 14, 36, accent, 0.25),
+  ink: ({ accent, second }) =>
+    haze(50, 50, 36, accent, 0.5) +
+    haze(106, 38, 40, second, 0.45) +
+    line('M10 60C40 20 70 80 96 44S140 20 156 48', accent, 0.5, 6) +
+    line('M20 30C50 70 80 10 110 56S150 60 166 34', second, 0.45, 5),
+  swirl: ({ accent, second }) =>
+    line('M80 45c10 -6 22 4 12 13s-34 6 -34 -10s24 -30 52 -20s30 44 -4 56', accent, 0.6, 9) +
+    line('M80 45c-10 6 -22 -4 -12 -13s34 -6 34 10s-24 30 -52 20s-30 -44 4 -56', second, 0.55, 8),
+  waves: ({ accent, second }) =>
+    [12, 20, 28, 36, 44, 52, 60, 68, 76]
+      .map((y, index) => line(`M-5 ${y}C35 ${y - 10} 60 ${y + 12} 90 ${y}S140 ${y - 10} 165 ${y + 4}`, index < 5 ? accent : second, 0.65, 0.7))
+      .join(''),
+  threads: ({ accent, second }) =>
+    Array.from({ length: 10 }, (_, i) => line(`M-5 45C35 45 70 ${8 + i * 8} 110 ${20 + i * 5}S150 ${70 - i * 5} 165 ${30 + i * 3}`, i % 2 ? accent : second, 0.6, 0.6)).join(''),
+  dots: ({ accent, second }) =>
+    Array.from({ length: 112 }, (_, i) => dot(6 + (i % 16) * 10, 8 + Math.floor(i / 16) * 11, 0.8 + ((i * 5) % 7) * 0.22, i % 16 < 8 ? accent : second, 0.65)).join(''),
+  orb: ({ accent, second }) =>
+    haze(80, 44, 44, accent, 0.4) + dot(80, 44, 22, accent, 0.45) + haze(88, 38, 18, second, 0.8) +
+    `<circle cx="80" cy="44" r="22" fill="none" stroke="${second}" stroke-opacity="0.9"/>`,
   rain: ({ accent, second }) =>
     scatter(40)
       .map(([x, y, depth]) => line(`M${x} ${y % 56}v${8 + depth * 4}`, depth === 1 ? accent : second, 0.7))
