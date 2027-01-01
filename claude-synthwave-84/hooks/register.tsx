@@ -1144,6 +1144,54 @@ export const register: Register = on => {
             {still}
           </Shader>
         )
+      case 'mesh':
+        return (
+          <Shader module="./bg-mesh.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'veil':
+        return (
+          <Shader module="./bg-veil.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'ink':
+        return (
+          <Shader module="./bg-ink.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'swirl':
+        return (
+          <Shader module="./bg-swirl.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'waves':
+        return (
+          <Shader module="./bg-waves.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'threads':
+        return (
+          <Shader module="./bg-threads.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'dots':
+        return (
+          <Shader module="./bg-dots.ts" values={values}>
+            {still}
+          </Shader>
+        )
+      case 'orb':
+        return (
+          <Shader module="./bg-orb.ts" values={values}>
+            {still}
+          </Shader>
+        )
       case 'silk':
         return (
           <Shader module="./bg-silk.ts" values={values}>

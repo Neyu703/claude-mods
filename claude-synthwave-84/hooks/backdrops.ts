@@ -17,10 +17,18 @@ export const BACKDROPS = [
   { id: 'deepsea', label: 'Tiefsee', group: 'Natur' },
   { id: 'galaxy', label: 'Galaxie', group: 'Weltraum' },
   { id: 'ripples', label: 'Wellen', group: 'Natur' },
+  { id: 'mesh', label: 'Farbfelder', group: 'Ruhig' },
+  { id: 'veil', label: 'Schleier', group: 'Ruhig' },
+  { id: 'ink', label: 'Tinte im Wasser', group: 'Ruhig' },
+  { id: 'swirl', label: 'Farbstrudel', group: 'Ruhig' },
+  { id: 'waves', label: 'Linienwellen', group: 'Ruhig' },
+  { id: 'threads', label: 'Fäden', group: 'Ruhig' },
+  { id: 'dots', label: 'Punktfeld', group: 'Ruhig' },
+  { id: 'orb', label: 'Kugel', group: 'Ruhig' },
 ] as const
 
 // The headings the picker sorts them under.
-export const GROUPS = ['Neon', 'Natur', 'Weltraum'] as const
+export const GROUPS = ['Neon', 'Natur', 'Weltraum', 'Ruhig'] as const
 
 // Pictures that stand still. `off` is whatever the palette brings by itself.
 export const STILLS = [
