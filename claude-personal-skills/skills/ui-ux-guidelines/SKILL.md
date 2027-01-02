@@ -97,4 +97,4 @@ Verräterisch ist die Häufung. Jeden Treffer bewusst begründen oder ersetzen.
 - Kein seitliches Scrollen bei 320 px: `overflow-wrap: anywhere`, breite Tabellen im eigenen Container, nie `overflow-x: hidden` auf `body`.
 - Semantisches HTML, Labels an allen Feldern, Fehler per `aria-describedby`.
 - Bilder mit `srcset` bis 2x und 3x (Handys haben mehr Gerätepixel), `aspect-ratio`, `object-fit: cover` und Lazy Loading, Icons als SVG.
-- Öffentliche Seiten: `<title>`, Meta-Description, `og:title`, `og:description`, `og:image`, eigene 404-Seite (Status 404) mit Weg zurück.
+- Öffentliche Seiten: `<title>`, Meta-Description, `og:title`, `og:description`, `og:image` (1200×630), Favicon über 48×48, 180×180 fürs iPhone, 192 und 512 für Web-Apps, eigene 404-Seite (Status 404) mit Weg zurück.
